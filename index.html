@@ -163,7 +163,6 @@ footer {
   color: #777;
   border-top: 1px solid #292929;
 }
-
 </style>
 </head>
 
@@ -263,7 +262,7 @@ footer {
 <script>
 
 const API =
-"https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
+"https://havesome-apimarwaneouu140workersdev.workers.dev";
 
 const PRODUCTS_URL = API + "/api/products?shop_id=29985607";
 
@@ -377,7 +376,6 @@ function showProduct(product) {
 
     const option = document.createElement("option");
 
-    // Preserve the original Printify ID as a string.
     option.value = String(variant.id);
 
     const optionNames = (product.options || [])
@@ -520,7 +518,6 @@ async function startPayPal() {
 
       createOrder: async function() {
 
-        // Diagnostic: inspect the real IDs in the browser console.
         console.log("HAVE SOME ID CHECK:", {
           productId: selectedProduct?.id,
           productIdType: typeof selectedProduct?.id,
@@ -564,7 +561,15 @@ async function startPayPal() {
               "Content-Type": "application/json"
             },
             body: JSON.stringify({
-              orderID: data.orderID
+              orderID: data.orderID,
+              customer: {
+                fullName: document.getElementById("fullName").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                country: document.getElementById("country").value.trim(),
+                city: document.getElementById("city").value.trim(),
+                address: document.getElementById("address").value.trim(),
+                postal: document.getElementById("postal").value.trim()
+              }
             })
           }
         );
