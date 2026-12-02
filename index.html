@@ -1,238 +1,273 @@
 
-export default {
-  async fetch(request, env) {
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HaveSome | Official Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{padding:25px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292929}
+.logo{font-size:29px;font-weight:900;letter-spacing:3px}
+header span{color:#aaa;font-size:12px;letter-spacing:2px}
+.hero{text-align:center;padding:65px 20px 40px}
+.hero h1{font-size:48px;margin:0 0 12px}
+.hero p{color:#aaa}
+.products{padding:25px 7% 70px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px}
+.product{background:#191919;border:1px solid #292929;border-radius:13px;overflow:hidden}
+.product img{width:100%;height:270px;object-fit:cover;background:#222}
+.product-info{padding:17px}
+.product-info h3{margin:0 0 10px}
+.price{font-size:19px;font-weight:bold;margin-bottom:15px}
+button{background:white;color:black;border:0;padding:13px 18px;font-weight:bold;cursor:pointer;border-radius:6px}
+button:hover{opacity:.85}
+.product button{width:100%}
+.overlay{display:none;position:fixed;inset:0;background:#000c;z-index:5;overflow:auto;padding:25px}
+.modal{max-width:500px;margin:30px auto;background:#191919;border:1px solid #333;border-radius:13px;padding:25px}
+.close{float:right;background:#333;color:white}
+.modal img{width:100%;max-height:280px;object-fit:contain;margin:15px 0}
+select,input{width:100%;padding:13px;margin:8px 0 15px;background:#292929;color:white;border:1px solid #444;border-radius:6px}
+label{font-size:13px;color:#bbb}
+.full{width:100%;margin-top:10px}
+.checkout{max-width:550px}
+.checkout h2{margin-top:5px}
+.note{color:#aaa;font-size:13px;line-height:1.6}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
+</style>
+</head>
+<body>
 
-    const json = (data, status = 200) =>
-      new Response(JSON.stringify(data), {
-        status,
-        headers: {
-          ...cors,
-          "Content-Type": "application/json"
-        }
-      });
+<header>
+  <div class="logo">H A V E S O M E</div>
+  <span>OFFICIAL STORE</span>
+</header>
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { headers: cors });
+<section class="hero">
+  <h1>WEAR YOUR VIBE.</h1>
+  <p>Discover the latest HaveSome collection.</p>
+</section>
+
+<main class="products" id="products">
+  <p>Loading products...</p>
+</main>
+
+<div class="overlay" id="productOverlay">
+  <div class="modal">
+    <button class="close" onclick="closeProduct()">✕</button>
+    <img id="detailImage" src="" alt="Product">
+    <h2 id="detailTitle"></h2>
+    <div class="price" id="detailPrice"></div>
+
+    <label>Choose your variant</label>
+    <select id="variantSelect"></select>
+
+    <button class="full" onclick="openCheckout()">CONTINUE TO CHECKOUT</button>
+  </div>
+</div>
+
+<div class="overlay" id="checkoutOverlay">
+  <div class="modal checkout">
+    <button class="close" onclick="closeCheckout()">✕</button>
+    <h2>Checkout</h2>
+    <p class="note">Your HaveSome order details</p>
+
+    <div id="orderSummary"></div>
+
+    <form id="checkoutForm">
+      <label>Full name</label>
+      <input id="fullName" required placeholder="Your full name">
+
+      <label>Email address</label>
+      <input id="email" type="email" required placeholder="Your email">
+
+      <label>Country</label>
+      <input id="country" required placeholder="Country">
+
+      <label>City</label>
+      <input id="city" required placeholder="City">
+
+      <label>Address</label>
+      <input id="address" required placeholder="Street and address">
+
+      <label>Postal code</label>
+      <input id="postal" required placeholder="Postal code">
+
+      <button class="full" type="submit">CONTINUE TO PAYMENT</button>
+    </form>
+
+    <p class="note" id="checkoutMessage"></p>
+    <p class="note">Payment is not connected yet. Do not submit real customer orders.</p>
+  </div>
+</div>
+
+<footer>© 2026 HaveSome. All rights reserved.</footer>
+
+<script>
+const API_URL =
+"https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev/api/products?shop_id=29985607";
+
+let products = [];
+let selectedProduct = null;
+let selectedVariant = null;
+
+const productsContainer = document.getElementById("products");
+
+function sellingPrice(printifyCents) {
+  return (Number(printifyCents) + 1000) / 100;
+}
+
+function money(amount) {
+  return "$" + Number(amount).toFixed(2);
+}
+
+async function loadProducts() {
+  try {
+    const response = await fetch(API_URL);
+    if (!response.ok) throw new Error("Could not load products");
+
+    const data = await response.json();
+    products = data.data || [];
+
+    productsContainer.innerHTML = "";
+
+    if (!products.length) {
+      productsContainer.innerHTML = "<p>No products available.</p>";
+      return;
     }
 
-    const url = new URL(request.url);
+    products.forEach(product => {
+      const image = product.images?.find(i => i.is_default)?.src
+        || product.images?.[0]?.src
+        || "";
 
-    // PayPal Sandbox access token
-    async function getPayPalToken() {
-      if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_SECRET) {
-        throw new Error("PayPal credentials are missing");
-      }
+      const enabledVariants = (product.variants || [])
+        .filter(v => v.is_enabled);
 
-      const credentials = btoa(
-        `${env.PAYPAL_CLIENT_ID}:${env.PAYPAL_SECRET}`
+      if (!enabledVariants.length) return;
+
+      const lowestPrice = Math.min(
+        ...enabledVariants.map(v => sellingPrice(v.price))
       );
 
-      const response = await fetch(
-        "https://api-m.sandbox.paypal.com/v1/oauth2/token",
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Basic ${credentials}`,
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: "grant_type=client_credentials"
-        }
-      );
+      const card = document.createElement("article");
+      card.className = "product";
 
-      const data = await response.json();
+      const img = document.createElement("img");
+      img.src = image;
+      img.alt = product.title || "HaveSome product";
 
-      if (!response.ok || !data.access_token) {
-        throw new Error("Could not connect to PayPal");
-      }
+      const info = document.createElement("div");
+      info.className = "product-info";
 
-      return data.access_token;
-    }
+      const title = document.createElement("h3");
+      title.textContent = product.title || "HaveSome Product";
 
-    try {
-      // EXISTING PRINTIFY ROUTES
-      if (request.method === "GET") {
-        if (!env.PRINTIFY_API_TOKEN) {
-          return json({ error: "Printify token missing" }, 500);
-        }
+      const price = document.createElement("div");
+      price.className = "price";
+      price.textContent = "From " + money(lowestPrice);
 
-        let apiUrl;
+      const button = document.createElement("button");
+      button.textContent = "VIEW PRODUCT";
+      button.onclick = () => showProduct(product);
 
-        if (url.pathname === "/api/shops") {
-          apiUrl = "https://api.printify.com/v1/shops.json";
-        } else if (url.pathname === "/api/products") {
-          const shopId =
-            url.searchParams.get("shop_id") || "29985607";
+      info.append(title, price, button);
+      card.append(img, info);
+      productsContainer.appendChild(card);
+    });
 
-          const page = Math.max(
-            1,
-            parseInt(url.searchParams.get("page") || "1", 10) || 1
-          );
-
-          apiUrl =
-            `https://api.printify.com/v1/shops/${shopId}/products.json?page=${page}`;
-        } else {
-          return json({ error: "Not found" }, 404);
-        }
-
-        const response = await fetch(apiUrl, {
-          headers: {
-            "Authorization": `Bearer ${env.PRINTIFY_API_TOKEN}`,
-            "User-Agent": "HaveSome/1.0"
-          }
-        });
-
-        return new Response(await response.text(), {
-          status: response.status,
-          headers: {
-            ...cors,
-            "Content-Type": "application/json"
-          }
-        });
-      }
-
-      // PAYPAL: CREATE ORDER
-      if (
-        request.method === "POST" &&
-        url.pathname === "/api/paypal/create-order"
-      ) {
-        if (!env.PRINTIFY_API_TOKEN) {
-          return json({ error: "Printify token missing" }, 500);
-        }
-
-        const body = await request.json();
-        const productId = String(body.product_id || "");
-        const variantId = Number(body.variant_id);
-
-        if (
-          !/^\d+$/.test(productId) ||
-          !Number.isInteger(variantId)
-        ) {
-          return json({ error: "Invalid product or variant" }, 400);
-        }
-
-        const shopId = "29985607";
-
-        // Get the real product and variant price from Printify
-        const productResponse = await fetch(
-          `https://api.printify.com/v1/shops/${shopId}/products/${productId}.json`,
-          {
-            headers: {
-              "Authorization": `Bearer ${env.PRINTIFY_API_TOKEN}`,
-              "User-Agent": "HaveSome/1.0"
-            }
-          }
-        );
-
-        if (!productResponse.ok) {
-          return json({ error: "Could not find Printify product" }, 400);
-        }
-
-        const product = await productResponse.json();
-
-        const variant = (product.variants || []).find(
-          item => item.id === variantId
-        );
-
-        if (!variant || !variant.is_enabled) {
-          return json({ error: "This variant is unavailable" }, 400);
-        }
-
-        // Printify price is in cents. Add $10.00.
-        const sellingPriceCents = Number(variant.price) + 1000;
-        const sellingPrice = (sellingPriceCents / 100).toFixed(2);
-
-        const paypalToken = await getPayPalToken();
-
-        const paypalResponse = await fetch(
-          "https://api-m.sandbox.paypal.com/v2/checkout/orders",
-          {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${paypalToken}`,
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-              intent: "CAPTURE",
-              purchase_units: [
-                {
-                  description: `HaveSome - ${product.title}`,
-                  amount: {
-                    currency_code: "USD",
-                    value: sellingPrice
-                  }
-                }
-              ]
-            })
-          }
-        );
-
-        const paypalData = await paypalResponse.json();
-
-        if (!paypalResponse.ok) {
-          return json({
-            error: "PayPal could not create the payment"
-          }, 400);
-        }
-
-        return json({
-          id: paypalData.id,
-          price: sellingPrice,
-          currency: "USD",
-          product: product.title
-        });
-      }
-
-      // PAYPAL: CAPTURE PAYMENT
-      if (
-        request.method === "POST" &&
-        url.pathname === "/api/paypal/capture-order"
-      ) {
-        const body = await request.json();
-        const orderId = String(body.orderID || "");
-
-        if (!/^[A-Z0-9]+$/i.test(orderId)) {
-          return json({ error: "Invalid PayPal order ID" }, 400);
-        }
-
-        const paypalToken = await getPayPalToken();
-
-        const captureResponse = await fetch(
-          `https://api-m.sandbox.paypal.com/v2/checkout/orders/${orderId}/capture`,
-          {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${paypalToken}`,
-              "Content-Type": "application/json"
-            }
-          }
-        );
-
-        const captureData = await captureResponse.json();
-
-        if (!captureResponse.ok) {
-          return json({
-            error: "Payment capture failed"
-          }, 400);
-        }
-
-        return json({
-          status: captureData.status,
-          orderID: captureData.id,
-          message: "PayPal capture response received"
-        });
-      }
-
-      return json({ error: "Not found" }, 404);
-
-    } catch (error) {
-      return json({
-        error: error.message || "Server error"
-      }, 500);
-    }
+  } catch (error) {
+    productsContainer.innerHTML =
+      "<p>Unable to load products. Please refresh the page.</p>";
   }
-};
+}
+
+function showProduct(product) {
+  selectedProduct = product;
+
+  const image = product.images?.find(i => i.is_default)?.src
+    || product.images?.[0]?.src
+    || "";
+
+  document.getElementById("detailImage").src = image;
+  document.getElementById("detailTitle").textContent = product.title;
+
+  const select = document.getElementById("variantSelect");
+  select.innerHTML = "";
+
+  const variants = (product.variants || []).filter(v => v.is_enabled);
+
+  variants.forEach(variant => {
+    const option = document.createElement("option");
+    option.value = variant.id;
+
+    const optionNames = (product.options || [])
+      .map((productOption, index) => {
+        const valueId = variant.options?.[index];
+        const choice = productOption.values?.find(v => v.id === valueId);
+        return choice?.title || "";
+      })
+      .filter(Boolean)
+      .join(" / ");
+
+    option.textContent =
+      (optionNames || "Standard variant") +
+      " — " + money(sellingPrice(variant.price));
+
+    select.appendChild(option);
+  });
+
+  selectedVariant = variants[0];
+  updateSelectedVariant();
+
+  select.onchange = updateSelectedVariant;
+
+  document.getElementById("productOverlay").style.display = "block";
+}
+
+function updateSelectedVariant() {
+  const id = Number(document.getElementById("variantSelect").value);
+
+  selectedVariant = selectedProduct.variants.find(
+    v => v.id === id && v.is_enabled
+  );
+
+  if (!selectedVariant) return;
+
+  document.getElementById("detailPrice").textContent =
+    money(sellingPrice(selectedVariant.price));
+}
+
+function closeProduct() {
+  document.getElementById("productOverlay").style.display = "none";
+}
+
+function openCheckout() {
+  if (!selectedProduct || !selectedVariant) return;
+
+  document.getElementById("orderSummary").innerHTML =
+    "<p><strong>" +
+    selectedProduct.title +
+    "</strong></p><p>Price: " +
+    money(sellingPrice(selectedVariant.price)) +
+    "</p><p class='note'>Shipping and taxes are not included yet.</p>";
+
+  document.getElementById("productOverlay").style.display = "none";
+  document.getElementById("checkoutOverlay").style.display = "block";
+}
+
+function closeCheckout() {
+  document.getElementById("checkoutOverlay").style.display = "none";
+}
+
+document.getElementById("checkoutForm").addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  document.getElementById("checkoutMessage").textContent =
+    "Checkout interface ready! Payment is not connected yet. No order or personal information has been sent.";
+});
+
+loadProducts();
+</script>
+</body>
+</html>
