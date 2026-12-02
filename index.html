@@ -182,8 +182,6 @@ footer {
   <p>Loading products...</p>
 </main>
 
-<!-- PRODUCT DETAILS -->
-
 <div class="overlay" id="productOverlay">
   <div class="modal">
     <button class="close" onclick="closeProduct()">✕</button>
@@ -198,8 +196,6 @@ footer {
   </div>
 </div>
 
-<!-- CHECKOUT -->
-
 <div class="overlay" id="checkoutOverlay">
   <div class="modal checkout">
     <button class="close" onclick="closeCheckout()">✕</button>
@@ -210,23 +206,63 @@ footer {
     <div id="orderSummary"></div>
 
     <form id="checkoutForm">
+
       <label>Full name</label>
-      <input id="fullName" required placeholder="Your full name">
+      <input id="fullName" required maxlength="120"
+        autocomplete="name" placeholder="Your full name">
 
       <label>Email address</label>
-      <input id="email" type="email" required placeholder="Your email">
+      <input id="email" type="email" required maxlength="180"
+        autocomplete="email" placeholder="Your email">
 
       <label>Country</label>
-      <input id="country" required placeholder="Country">
+      <select id="country" required autocomplete="country">
+        <option value="">Choose your country</option>
+        <option value="MA">Morocco</option>
+        <option value="US">United States</option>
+        <option value="GB">United Kingdom</option>
+        <option value="CA">Canada</option>
+        <option value="FR">France</option>
+        <option value="ES">Spain</option>
+        <option value="DE">Germany</option>
+        <option value="IT">Italy</option>
+        <option value="NL">Netherlands</option>
+        <option value="BE">Belgium</option>
+        <option value="PT">Portugal</option>
+        <option value="CH">Switzerland</option>
+        <option value="AU">Australia</option>
+        <option value="JP">Japan</option>
+        <option value="AE">United Arab Emirates</option>
+        <option value="SA">Saudi Arabia</option>
+        <option value="TR">Turkey</option>
+        <option value="SE">Sweden</option>
+        <option value="NO">Norway</option>
+        <option value="DK">Denmark</option>
+        <option value="IE">Ireland</option>
+        <option value="AT">Austria</option>
+        <option value="PL">Poland</option>
+        <option value="GR">Greece</option>
+        <option value="MX">Mexico</option>
+        <option value="BR">Brazil</option>
+        <option value="IN">India</option>
+        <option value="NZ">New Zealand</option>
+      </select>
 
       <label>City</label>
-      <input id="city" required placeholder="City">
+      <input id="city" required maxlength="100"
+        autocomplete="address-level2" placeholder="City">
 
       <label>Address</label>
-      <input id="address" required placeholder="Street and address">
+      <input id="address" required maxlength="250"
+        autocomplete="street-address" placeholder="Street and address">
 
       <label>Postal code</label>
-      <input id="postal" required placeholder="Postal code">
+      <input id="postal" required maxlength="40"
+        autocomplete="postal-code" placeholder="Postal code">
+
+      <label>Phone number</label>
+      <input id="phone" type="tel" required maxlength="40"
+        autocomplete="tel" placeholder="Your phone number">
 
       <button class="full" type="button" onclick="startPayPal()">
         CONTINUE TO PAYPAL
@@ -249,7 +285,6 @@ footer {
 
 <script>
 
-// ORIGINAL WORKING CLOUDFLARE WORKER ADDRESS
 const API =
 "https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
 
@@ -258,12 +293,10 @@ const PRODUCTS_URL = API + "/api/products?shop_id=29985607";
 let products = [];
 let selectedProduct = null;
 let selectedVariant = null;
-let paypalReady = false;
 let paypalLoading = null;
+let paypalReady = false;
 
 const productsContainer = document.getElementById("products");
-
-// ADD $10 TO PRINTIFY PRICE
 
 function sellingPrice(printifyCents) {
   return (Number(printifyCents) + 1000) / 100;
@@ -272,8 +305,6 @@ function sellingPrice(printifyCents) {
 function money(amount) {
   return "$" + Number(amount).toFixed(2);
 }
-
-// LOAD PRODUCTS
 
 async function loadProducts() {
   try {
@@ -330,18 +361,15 @@ async function loadProducts() {
 
       info.append(title, price, button);
       card.append(img, info);
-
       productsContainer.appendChild(card);
     });
 
   } catch (error) {
-    console.error("Product loading error:", error);
+    console.error(error);
     productsContainer.innerHTML =
       "<p>Unable to load products. Please refresh.</p>";
   }
 }
-
-// PRODUCT DETAILS
 
 function showProduct(product) {
   selectedProduct = product;
@@ -412,8 +440,6 @@ function closeProduct() {
   document.getElementById("productOverlay").style.display = "none";
 }
 
-// OPEN CHECKOUT
-
 function openCheckout() {
   if (!selectedProduct || !selectedVariant) return;
 
@@ -427,13 +453,13 @@ function openCheckout() {
   document.getElementById("productOverlay").style.display = "none";
   document.getElementById("checkoutOverlay").style.display = "block";
   document.getElementById("checkoutMessage").textContent = "";
+  document.getElementById("paypal-button-container").innerHTML = "";
+  paypalReady = false;
 }
 
 function closeCheckout() {
   document.getElementById("checkoutOverlay").style.display = "none";
 }
-
-// LOAD PAYPAL SDK
 
 async function loadPayPal() {
   if (window.paypal) return;
@@ -468,8 +494,6 @@ async function loadPayPal() {
 
   return paypalLoading;
 }
-
-// START PAYPAL CHECKOUT
 
 async function startPayPal() {
   const form = document.getElementById("checkoutForm");
@@ -512,7 +536,6 @@ async function startPayPal() {
         const data = await response.json();
 
         if (!response.ok || !data.id) {
-          console.error("Create order response:", data);
           throw new Error(data.error || "Could not create payment");
         }
 
@@ -521,6 +544,16 @@ async function startPayPal() {
 
       onApprove: async function(data) {
         message.textContent = "Confirming your payment...";
+
+        const customer = {
+          fullName: document.getElementById("fullName").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          country: document.getElementById("country").value,
+          city: document.getElementById("city").value.trim(),
+          address: document.getElementById("address").value.trim(),
+          postal: document.getElementById("postal").value.trim(),
+          phone: document.getElementById("phone").value.trim()
+        };
 
         const response = await fetch(
           API + "/api/paypal/capture-order",
@@ -531,14 +564,7 @@ async function startPayPal() {
             },
             body: JSON.stringify({
               orderID: data.orderID,
-              customer: {
-                fullName: document.getElementById("fullName").value.trim(),
-                email: document.getElementById("email").value.trim(),
-                country: document.getElementById("country").value.trim(),
-                city: document.getElementById("city").value.trim(),
-                address: document.getElementById("address").value.trim(),
-                postal: document.getElementById("postal").value.trim()
-              }
+              customer
             })
           }
         );
@@ -546,12 +572,16 @@ async function startPayPal() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          console.error("Capture response:", result);
           throw new Error(result.error || "Payment confirmation failed");
         }
 
-        message.textContent =
-          "Payment successful! Thank you for shopping with HaveSome.";
+        if (result.fulfilmentStatus === "PRINTIFY_SUBMISSION_FAILED") {
+          message.textContent =
+            "Payment received, but the order needs manual review. Please do not pay again.";
+        } else {
+          message.textContent =
+            "Payment successful! Your order has been sent to HaveSome for processing.";
+        }
 
         document.getElementById("paypal-button-container").innerHTML = "";
         paypalReady = false;
@@ -563,7 +593,8 @@ async function startPayPal() {
 
       onError: function(error) {
         console.error("PayPal checkout error:", error);
-        message.textContent = "Payment error. Please try again.";
+        message.textContent =
+          "Checkout error. Please check your order before trying again.";
       }
 
     });
@@ -576,11 +607,8 @@ async function startPayPal() {
       "PayPal is ready. Choose your payment method below.";
 
   } catch (error) {
-    console.error("Checkout setup error:", error);
-
-    message.textContent =
-      error.message || "Something went wrong.";
-
+    console.error(error);
+    message.textContent = error.message || "Something went wrong.";
     paypalLoading = null;
   }
 }
