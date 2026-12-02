@@ -186,22 +186,15 @@ footer {
 
 <div class="overlay" id="productOverlay">
   <div class="modal">
-
     <button class="close" onclick="closeProduct()">✕</button>
-
     <img id="detailImage" src="" alt="Product">
-
     <h2 id="detailTitle"></h2>
-
     <div class="price" id="detailPrice"></div>
-
     <label>Choose your variant</label>
     <select id="variantSelect"></select>
-
     <button class="full" onclick="openCheckout()">
       CONTINUE TO CHECKOUT
     </button>
-
   </div>
 </div>
 
@@ -209,17 +202,14 @@ footer {
 
 <div class="overlay" id="checkoutOverlay">
   <div class="modal checkout">
-
     <button class="close" onclick="closeCheckout()">✕</button>
 
     <h2>Checkout</h2>
-
     <p class="note">Your HaveSome order details</p>
 
     <div id="orderSummary"></div>
 
     <form id="checkoutForm">
-
       <label>Full name</label>
       <input id="fullName" required placeholder="Your full name">
 
@@ -241,7 +231,6 @@ footer {
       <button class="full" type="button" onclick="startPayPal()">
         CONTINUE TO PAYPAL
       </button>
-
     </form>
 
     <div id="paypal-button-container"></div>
@@ -251,7 +240,6 @@ footer {
     <p class="note">
       Secure PayPal Sandbox testing. Shipping and taxes are not included yet.
     </p>
-
   </div>
 </div>
 
@@ -261,8 +249,9 @@ footer {
 
 <script>
 
+// ORIGINAL WORKING CLOUDFLARE WORKER ADDRESS
 const API =
-"https://havesome-apimarwaneouu140workersdev.workers.dev";
+"https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
 
 const PRODUCTS_URL = API + "/api/products?shop_id=29985607";
 
@@ -291,7 +280,7 @@ async function loadProducts() {
     const response = await fetch(PRODUCTS_URL);
 
     if (!response.ok) {
-      throw new Error("Could not load products");
+      throw new Error("Could not load products: " + response.status);
     }
 
     const data = await response.json();
@@ -305,7 +294,6 @@ async function loadProducts() {
     }
 
     products.forEach(product => {
-
       const variants = (product.variants || [])
         .filter(v => v.is_enabled);
 
@@ -356,7 +344,6 @@ async function loadProducts() {
 // PRODUCT DETAILS
 
 function showProduct(product) {
-
   selectedProduct = product;
 
   const image =
@@ -373,9 +360,7 @@ function showProduct(product) {
     .filter(v => v.is_enabled);
 
   variants.forEach(variant => {
-
     const option = document.createElement("option");
-
     option.value = String(variant.id);
 
     const optionNames = (product.options || [])
@@ -407,7 +392,6 @@ function showProduct(product) {
 }
 
 function updateSelectedVariant() {
-
   if (!selectedProduct) return;
 
   const id = String(
@@ -431,7 +415,6 @@ function closeProduct() {
 // OPEN CHECKOUT
 
 function openCheckout() {
-
   if (!selectedProduct || !selectedVariant) return;
 
   document.getElementById("orderSummary").innerHTML =
@@ -453,13 +436,11 @@ function closeCheckout() {
 // LOAD PAYPAL SDK
 
 async function loadPayPal() {
-
   if (window.paypal) return;
 
   if (paypalLoading) return paypalLoading;
 
   paypalLoading = (async () => {
-
     const response = await fetch(API + "/api/paypal/config");
     const config = await response.json();
 
@@ -483,7 +464,6 @@ async function loadPayPal() {
         new Error("Could not load PayPal")
       );
     });
-
   })();
 
   return paypalLoading;
@@ -492,7 +472,6 @@ async function loadPayPal() {
 // START PAYPAL CHECKOUT
 
 async function startPayPal() {
-
   const form = document.getElementById("checkoutForm");
   const message = document.getElementById("checkoutMessage");
 
@@ -511,20 +490,11 @@ async function startPayPal() {
   message.textContent = "Connecting to PayPal...";
 
   try {
-
     await loadPayPal();
 
     const buttons = window.paypal.Buttons({
 
       createOrder: async function() {
-
-        console.log("HAVE SOME ID CHECK:", {
-          productId: selectedProduct?.id,
-          productIdType: typeof selectedProduct?.id,
-          variantId: selectedVariant?.id,
-          variantIdType: typeof selectedVariant?.id
-        });
-
         const response = await fetch(
           API + "/api/paypal/create-order",
           {
@@ -550,7 +520,6 @@ async function startPayPal() {
       },
 
       onApprove: async function(data) {
-
         message.textContent = "Confirming your payment...";
 
         const response = await fetch(
@@ -607,7 +576,6 @@ async function startPayPal() {
       "PayPal is ready. Choose your payment method below.";
 
   } catch (error) {
-
     console.error("Checkout setup error:", error);
 
     message.textContent =
