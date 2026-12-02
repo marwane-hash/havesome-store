@@ -5,10 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HaveSome — Streetwear</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#101010;color:white;font-family:Arial,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;border-bottom:1px solid #333}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333}
 .logo{font-size:28px;font-weight:900}
 header span{font-size:11px;color:#aaa;letter-spacing:2px}
 .hero{padding:85px 7%;background:linear-gradient(120deg,#171717,#333)}
@@ -26,17 +27,49 @@ header span{font-size:11px;color:#aaa;letter-spacing:2px}
 .price{color:#bbb;margin-bottom:15px}
 button{cursor:pointer;border:0;padding:13px;font-weight:bold}
 .view{width:100%;background:white;color:black}
-#details{display:none;position:fixed;inset:0;background:#000d;z-index:5;overflow:auto;padding:25px}
-.panel{background:#1b1b1b;max-width:700px;margin:30px auto;padding:22px;border:1px solid #444}
-.panel img{width:100%;max-height:350px;object-fit:contain;background:#292929}
+#details,#checkout{
+display:none;
+position:fixed;
+inset:0;
+background:#101010;
+z-index:5;
+overflow:auto;
+padding:22px;
+}
+.panel,.checkout-panel{
+background:#1b1b1b;
+max-width:650px;
+margin:25px auto;
+padding:22px;
+border:1px solid #444;
+}
+.panel img{width:100%;max-height:330px;object-fit:contain;background:#292929}
 .panel h2{margin:20px 0 10px}
 .panel p{margin:12px 0;color:#bbb}
-select{width:100%;padding:14px;margin:8px 0 16px;background:#292929;color:white;border:1px solid #555}
-.order{width:100%;background:white;color:black;margin-top:10px}
+select,.checkout-input{
+width:100%;
+padding:14px;
+margin:8px 0 16px;
+background:#292929;
+color:white;
+border:1px solid #555;
+}
+.order,.continue{
+width:100%;
+background:white;
+color:black;
+margin-top:10px;
+}
 .close{float:right;background:#333;color:white}
+.checkout-panel h2{margin:20px 0}
+.checkout-panel label{display:block;color:#bbb;font-size:13px}
+.summary{padding:15px;background:#252525;margin:20px 0;line-height:1.8}
+.note{color:#aaa;font-size:12px;line-height:1.6;margin-top:15px}
+.back{background:#333;color:white;margin-bottom:15px}
 footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -55,98 +88,272 @@ footer{text-align:center;padding:30px;color:#888;border-top:1px solid #333}
 <div id="products">Loading collection...</div>
 </section>
 
+<!-- PRODUCT DETAILS -->
 <div id="details">
 <div class="panel">
+
 <button class="close" onclick="closeDetails()">CLOSE ✕</button>
+
 <img id="detailImage" src="" alt="Product">
+
 <h2 id="detailTitle"></h2>
 <p id="detailPrice"></p>
 
 <label for="size">Choose size</label>
 <select id="size">
 <option value="">Select size</option>
-<option>S</option><option>M</option><option>L</option>
-<option>XL</option><option>XXL</option>
+<option>S</option>
+<option>M</option>
+<option>L</option>
+<option>XL</option>
+<option>XXL</option>
 </select>
 
 <label for="color">Choose color</label>
 <select id="color">
 <option value="">Select color</option>
-<option>Black</option><option>White</option>
-<option>Grey</option><option>Other</option>
+<option>Black</option>
+<option>White</option>
+<option>Grey</option>
+<option>Other</option>
 </select>
 
-<button class="order" onclick="orderProduct()">ORDER ON WHATSAPP</button>
+<button class="order" onclick="goToCheckout()">
+CONTINUE TO CHECKOUT
+</button>
+
+<p class="note">
+Size and color choices are preliminary and must be matched
+to actual Printify variants before accepting orders.
+</p>
+
+</div>
+</div>
+
+<!-- CHECKOUT -->
+<div id="checkout">
+<div class="checkout-panel">
+
+<button class="back" onclick="backToProduct()">← BACK</button>
+
+<h2>YOUR CHECKOUT</h2>
+<p style="color:#aaa">Complete your delivery information.</p>
+
+<div class="summary" id="summary"></div>
+
+<form id="checkoutForm">
+
+<label for="customerName">Full name</label>
+<input class="checkout-input" id="customerName"
+name="name" placeholder="Your full name" required>
+
+<label for="customerEmail">Email address</label>
+<input class="checkout-input" id="customerEmail"
+name="email" type="email" placeholder="Your email" required>
+
+<label for="customerCountry">Country</label>
+<input class="checkout-input" id="customerCountry"
+name="country" placeholder="Country" required>
+
+<label for="customerCity">City</label>
+<input class="checkout-input" id="customerCity"
+name="city" placeholder="City" required>
+
+<label for="customerAddress">Street address</label>
+<input class="checkout-input" id="customerAddress"
+name="address" placeholder="Street address" required>
+
+<label for="customerPostal">Postal code</label>
+<input class="checkout-input" id="customerPostal"
+name="postal" placeholder="Postal code" required>
+
+<button class="continue" type="submit">
+CONTINUE TO PAYMENT
+</button>
+
+</form>
+
+<p id="checkoutMessage" class="note">
+Payment processing is not connected yet.
+Your information will not be submitted or stored.
+</p>
+
 </div>
 </div>
 
 <footer>© 2026 HaveSome. All rights reserved.</footer>
 
 <script>
-const API_URL="https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev/api/products?shop_id=29985607";
-const WHATSAPP_NUMBER="212653692206";
-let selectedProduct=null;
+
+const API_URL =
+"https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev/api/products?shop_id=29985607";
+
+let storeProducts = [];
+let selectedProduct = null;
+let selectedPrice = 0;
 
 async function loadProducts(){
- const container=document.getElementById("products");
- try{
-  const response=await fetch(API_URL);
-  if(!response.ok) throw new Error("API error");
-  const result=await response.json();
-  const products=Array.isArray(result)?result:result.products||result.data||[];
-  if(!products.length){
-   container.textContent="No products found.";
-   return;
-  }
-  container.innerHTML=products.map((p,i)=>{
-   const img=p.images?.find(x=>x.is_default)?.src||p.images?.[0]?.src||"";
-   const v=p.variants?.find(x=>x.is_enabled&&x.is_available)||p.variants?.[0];
-   const price=v?.price!=null?"$"+(v.price/100).toFixed(2):"Price unavailable";
-   return `<article class="product">
-    <img src="${img}" alt="Product">
-    <div class="info">
-     <h3>${escapeHTML(p.title||"HaveSome Product")}</h3>
-     <p class="price">${price}</p>
-     <button class="view" onclick="showDetails(${i})">VIEW PRODUCT</button>
-    </div></article>`;
-  }).join("");
-  window.storeProducts=products;
- }catch(e){
-  container.textContent="Couldn't load products. Please refresh.";
-  console.error(e);
- }
+
+const container = document.getElementById("products");
+
+try{
+
+const response = await fetch(API_URL);
+
+if(!response.ok) throw new Error("API error");
+
+const result = await response.json();
+
+storeProducts = Array.isArray(result)
+? result
+: result.products || result.data || [];
+
+if(!storeProducts.length){
+container.textContent = "No products found.";
+return;
 }
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+container.innerHTML = storeProducts.map((p,i)=>{
+
+const img =
+p.images?.find(x=>x.is_default)?.src ||
+p.images?.[0]?.src || "";
+
+const v =
+p.variants?.find(x=>x.is_enabled && x.is_available) ||
+p.variants?.find(x=>x.is_enabled) ||
+p.variants?.[0];
+
+const price = v?.price != null
+? "$" + (v.price/100).toFixed(2)
+: "Price unavailable";
+
+return `
+<article class="product">
+<img src="${img}" alt="Product">
+<div class="info">
+<h3>${escapeHTML(p.title || "HaveSome Product")}</h3>
+<p class="price">${price}</p>
+<button class="view" onclick="showDetails(${i})">
+VIEW PRODUCT
+</button>
+</div>
+</article>
+`;
+
+}).join("");
+
+}catch(error){
+
+container.textContent =
+"Couldn't load products. Please refresh.";
+
+console.error(error);
+
+}
+
+}
+
+function escapeHTML(value){
+
+return String(value).replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+
 }
 
 function showDetails(i){
- selectedProduct=window.storeProducts[i];
- const img=selectedProduct.images?.find(x=>x.is_default)?.src||selectedProduct.images?.[0]?.src||"";
- const v=selectedProduct.variants?.find(x=>x.is_enabled&&x.is_available)||selectedProduct.variants?.[0];
- document.getElementById("detailImage").src=img;
- document.getElementById("detailTitle").textContent=selectedProduct.title;
- document.getElementById("detailPrice").textContent=v?.price!=null?"$"+(v.price/100).toFixed(2):"Price unavailable";
- document.getElementById("details").style.display="block";
+
+selectedProduct = storeProducts[i];
+
+const img =
+selectedProduct.images?.find(x=>x.is_default)?.src ||
+selectedProduct.images?.[0]?.src || "";
+
+const variant =
+selectedProduct.variants?.find(x=>x.is_enabled && x.is_available) ||
+selectedProduct.variants?.find(x=>x.is_enabled) ||
+selectedProduct.variants?.[0];
+
+selectedPrice = variant?.price != null
+? variant.price/100
+: 0;
+
+document.getElementById("detailImage").src = img;
+
+document.getElementById("detailTitle").textContent =
+selectedProduct.title;
+
+document.getElementById("detailPrice").textContent =
+selectedPrice ? "$"+selectedPrice.toFixed(2) : "Price unavailable";
+
+document.getElementById("details").style.display = "block";
+
 }
 
 function closeDetails(){
- document.getElementById("details").style.display="none";
+
+document.getElementById("details").style.display = "none";
+
 }
 
-function orderProduct(){
- const size=document.getElementById("size").value;
- const color=document.getElementById("color").value;
- if(!size||!color){
-  alert("Please select your size and color.");
-  return;
- }
- const message=`Hello HaveSome! I want to order: ${selectedProduct.title}. Size: ${size}. Color: ${color}. Please confirm availability and price.`;
- window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank");
+function goToCheckout(){
+
+const size = document.getElementById("size").value;
+const color = document.getElementById("color").value;
+
+if(!size || !color){
+
+alert("Please select your size and color.");
+return;
+
 }
+
+if(!selectedPrice){
+
+alert("Product price is unavailable.");
+return;
+
+}
+
+document.getElementById("details").style.display = "none";
+
+document.getElementById("summary").innerHTML = `
+<strong>Product:</strong> ${escapeHTML(selectedProduct.title)}<br>
+<strong>Size:</strong> ${escapeHTML(size)}<br>
+<strong>Color:</strong> ${escapeHTML(color)}<br>
+<strong>Product price:</strong> $${selectedPrice.toFixed(2)}<br>
+<strong>Shipping:</strong> To be confirmed
+`;
+
+document.getElementById("checkout").style.display = "block";
+
+}
+
+function backToProduct(){
+
+document.getElementById("checkout").style.display = "none";
+
+document.getElementById("details").style.display = "block";
+
+}
+
+document.getElementById("checkoutForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+document.getElementById("checkoutMessage").textContent =
+"Checkout interface ready! Payment is not connected yet. No order or personal information has been sent.";
+
+});
 
 loadProducts();
+
 </script>
+
 </body>
 </html>
