@@ -4,308 +4,313 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090909">
-<title>HaveSome | Official Store</title>
+<title>HaveSome | Wear Your Vibe</title>
 
 <style>
-:root {
-  --bg: #090909;
-  --panel: #121212;
-  --panel2: #191919;
-  --line: #292929;
-  --muted: #999;
-  --white: #fff;
-  --accent: #d7ff45;
+* {
+  box-sizing: border-box;
 }
 
-* { box-sizing: border-box; }
-
-html { scroll-behavior: smooth; }
+:root {
+  --bg: #101010;
+  --panel: #191919;
+  --accent: #d7ff45;
+  --text: #ffffff;
+  --muted: #999999;
+}
 
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--white);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--text);
+  font-family: Arial, sans-serif;
 }
 
-a { color: inherit; text-decoration: none; }
+button, input, select {
+  font: inherit;
+}
 
 header {
-  height: 78px;
+  height: 82px;
   padding: 0 7%;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 0;
-  background: rgba(9,9,9,.95);
-  backdrop-filter: blur(12px);
-  z-index: 4;
+  align-items: center;
+  border-bottom: 1px solid #292929;
 }
 
 .logo {
-  font-size: 23px;
-  font-weight: 950;
-  letter-spacing: 5px;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: -2px;
 }
 
-.header-label {
-  font-size: 10px;
-  color: #aaa;
-  letter-spacing: 3px;
+.logo span {
+  color: var(--accent);
+}
+
+header a {
+  color: white;
+  text-decoration: none;
+  font-size: 13px;
 }
 
 .hero {
-  min-height: 430px;
-  padding: 100px 20px 80px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  padding: 95px 7% 85px;
+  min-height: 370px;
   background:
-    radial-gradient(ellipse at 50% 100%, #242424 0%, transparent 65%);
+    radial-gradient(circle at 80% 30%, #303526, transparent 35%),
+    #111;
 }
 
-.hero-tag {
+.hero small {
   color: var(--accent);
-  font-size: 11px;
+  letter-spacing: 4px;
   font-weight: bold;
-  letter-spacing: 5px;
-  margin-bottom: 25px;
 }
 
 .hero h1 {
-  font-size: clamp(48px, 9vw, 100px);
-  line-height: .92;
-  letter-spacing: -5px;
-  font-weight: 950;
-  margin: 0;
+  font-size: clamp(55px, 10vw, 110px);
+  line-height: .9;
+  letter-spacing: -7px;
+  margin: 25px 0;
+  max-width: 850px;
 }
 
-.hero h1 span { color: var(--accent); }
+.hero h1 span {
+  color: var(--accent);
+}
 
 .hero p {
   color: #aaa;
-  font-size: 14px;
-  letter-spacing: 1px;
-  margin-top: 25px;
+  max-width: 420px;
+  line-height: 1.7;
 }
 
-.hero-button {
-  margin-top: 25px;
-  display: inline-block;
-  background: var(--accent);
-  color: #090909;
-  padding: 15px 28px;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 2px;
-  border-radius: 3px;
+.shop {
+  padding: 65px 7%;
 }
 
 .section-heading {
-  padding: 30px 7% 10px;
   display: flex;
   justify-content: space-between;
-  align-items: end;
+  align-items: center;
+  margin-bottom: 30px;
 }
 
 .section-heading h2 {
-  font-size: 27px;
-  letter-spacing: -1px;
+  font-size: 32px;
   margin: 0;
 }
 
-.section-heading p {
+.section-heading span {
   color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1px;
+  font-size: 13px;
 }
 
 .products {
-  padding: 25px 7% 100px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
 }
 
 .product {
   background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 5px;
+  border: 1px solid #292929;
   overflow: hidden;
-  transition: transform .2s, border-color .2s;
-}
-
-.product:hover {
-  transform: translateY(-5px);
-  border-color: #666;
+  border-radius: 5px;
 }
 
 .product img {
   width: 100%;
-  height: 310px;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
-  background: #202020;
+  background: #242424;
 }
 
-.product-info { padding: 19px; }
+.product-info {
+  padding: 18px;
+}
 
-.product-info h3 {
-  font-size: 15px;
-  line-height: 1.4;
+.product h3 {
+  font-size: 16px;
   margin: 0 0 12px;
 }
 
-.price {
-  font-size: 19px;
-  font-weight: 900;
-  margin-bottom: 12px;
+.product p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 17px;
 }
 
-.note {
-  color: #999;
-  font-size: 12px;
-  line-height: 1.7;
-}
-
-button {
-  background: var(--accent);
-  color: #090909;
+.product button,
+.primary-button {
+  width: 100%;
   border: none;
-  padding: 15px 18px;
+  background: var(--accent);
+  color: #111;
+  padding: 14px;
   font-weight: 900;
-  font-size: 11px;
-  letter-spacing: 1px;
   cursor: pointer;
   border-radius: 3px;
-  transition: opacity .2s;
 }
 
-button:hover { opacity: .85; }
-
-button:disabled {
-  opacity: .45;
-  cursor: not-allowed;
+.product button:hover,
+.primary-button:hover {
+  background: white;
 }
 
-.product button { width: 100%; }
-
-.overlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.85);
-  z-index: 10;
-  overflow-y: auto;
-  padding: 20px;
-}
-
-.modal {
-  max-width: 510px;
-  margin: 35px auto;
-  padding: 28px;
-  background: #111;
-  border: 1px solid #333;
-  border-radius: 5px;
-}
-
-.modal h2 {
-  font-size: 25px;
-  letter-spacing: -1px;
-}
-
-.close {
-  float: right;
-  background: #292929;
-  color: white;
-  padding: 10px 14px;
-}
-
-.modal img {
-  width: 100%;
-  max-height: 280px;
-  object-fit: contain;
-  margin: 18px 0;
-  background: #191919;
-}
-
-select, input {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0 17px;
-  background: #202020;
-  color: white;
-  border: 1px solid #393939;
-  border-radius: 3px;
-  outline: none;
-}
-
-select:focus, input:focus {
-  border-color: var(--accent);
-}
-
-label {
-  font-size: 11px;
-  color: #bbb;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.full {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.checkout { max-width: 550px; }
-
-#paypal-button-container { margin-top: 22px; }
-
-#checkoutMessage {
-  margin-top: 17px;
-  color: var(--accent);
+.status {
+  padding: 40px;
+  text-align: center;
+  color: var(--muted);
+  grid-column: 1 / -1;
 }
 
 .sandbox-notice {
-  background: #1b1b1b;
-  border: 1px solid #393939;
-  padding: 15px;
-  margin-top: 22px;
-  border-radius: 3px;
-  font-size: 12px;
-  line-height: 1.7;
-  color: #ddd;
-}
-
-.sandbox-notice strong {
-  color: var(--accent);
-  display: block;
-  margin-bottom: 5px;
+  margin: 0 7% 50px;
+  padding: 17px;
+  border: 1px solid #665c2c;
+  color: #e9d889;
+  background: #252115;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 footer {
-  border-top: 1px solid var(--line);
   padding: 35px 7%;
-  text-align: center;
-  color: #777;
-  font-size: 11px;
-  letter-spacing: 2px;
+  border-top: 1px solid #292929;
+  display: flex;
+  justify-content: space-between;
+  color: #888;
+  font-size: 12px;
 }
 
-@media(max-width:600px) {
-  header { padding: 0 5%; height: 68px; }
-  .logo { font-size: 18px; letter-spacing: 3px; }
-  .header-label { font-size: 9px; letter-spacing: 1px; }
-  .hero { min-height: 360px; padding: 75px 15px; }
-  .hero h1 { letter-spacing: -3px; }
-  .products { padding: 20px 5% 65px; gap: 14px; }
-  .product img { height: 240px; }
-  .section-heading { padding-left: 5%; padding-right: 5%; }
-  .modal { padding: 20px; margin: 10px auto; }
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 15px;
+  z-index: 10;
+  overflow-y: auto;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 510px;
+  background: #191919;
+  border: 1px solid #333;
+  padding: 25px;
+  border-radius: 6px;
+  margin: auto;
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.modal-top h2 {
+  font-size: 21px;
+}
+
+.close {
+  color: white;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.field {
+  margin: 14px 0;
+}
+
+.field label {
+  display: block;
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 7px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #444;
+  border-radius: 3px;
+  background: #101010;
+  color: white;
+  outline: none;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--accent);
+}
+
+#paypal-button-container {
+  margin-top: 20px;
+}
+
+#message {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--accent);
+  margin-top: 15px;
+  overflow-wrap: anywhere;
+}
+
+.price-note {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 12px 0;
+}
+
+@media(max-width: 800px) {
+  .products {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero h1 {
+    letter-spacing: -4px;
+  }
+}
+
+@media(max-width: 520px) {
+  header {
+    padding: 0 5%;
+  }
+
+  .hero {
+    padding: 75px 5%;
+  }
+
+  .shop {
+    padding: 45px 5%;
+  }
+
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  .sandbox-notice {
+    margin: 0 5% 35px;
+  }
+
+  footer {
+    padding: 25px 5%;
+  }
 }
 </style>
 </head>
@@ -313,334 +318,264 @@ footer {
 <body>
 
 <header>
-  <div class="logo">H A V E S O M E</div>
-  <div class="header-label">OFFICIAL STORE</div>
+  <div class="logo">HAVE<span>SOME.</span></div>
+  <a href="#shop">SHOP COLLECTION</a>
 </header>
 
 <section class="hero">
-  <div class="hero-tag">WELCOME TO HAVESOME</div>
+  <small>INDEPENDENT STREETWEAR</small>
   <h1>WEAR YOUR<br><span>VIBE.</span></h1>
-  <p>Not just clothes. It's a statement.</p>
-  <a href="#collection" class="hero-button">EXPLORE COLLECTION</a>
+  <p>
+    Not just clothes. A way to express yourself.
+    Discover the HaveSome collection.
+  </p>
 </section>
 
-<div class="section-heading" id="collection">
-  <div>
-    <p>THE LATEST DROPS</p>
-    <h2>OUR COLLECTION</h2>
+<section class="shop" id="shop">
+  <div class="section-heading">
+    <h2>THE COLLECTION</h2>
+    <span id="product-count">Loading...</span>
   </div>
-  <p>HAVESOME®</p>
-</div>
 
-<main class="products" id="products">
-  <p>Loading collection...</p>
-</main>
-
-<div class="overlay" id="productOverlay">
-  <div class="modal">
-    <button class="close" onclick="closeProduct()">✕</button>
-    <img id="detailImage" src="" alt="Product">
-    <h2 id="detailTitle"></h2>
-    <div class="price" id="detailPrice"></div>
-    <p class="note">Shipping and taxes are not included yet.</p>
-    <label>Choose your variant</label>
-    <select id="variantSelect"></select>
-    <button class="full" onclick="openCheckout()">
-      CONTINUE TO CHECKOUT
-    </button>
+  <div class="products" id="products">
+    <div class="status">Loading products...</div>
   </div>
-</div>
+</section>
 
-<div class="overlay" id="checkoutOverlay">
-  <div class="modal checkout">
-    <button class="close" onclick="closeCheckout()">✕</button>
-
-    <h2>CHECKOUT</h2>
-    <p class="note">Complete your details below.</p>
-
-    <div id="orderSummary"></div>
-
-    <form id="checkoutForm">
-      <label>Full name</label>
-      <input id="fullName" required maxlength="120"
-        autocomplete="name" placeholder="Your full name">
-
-      <label>Email address</label>
-      <input id="email" type="email" required maxlength="180"
-        autocomplete="email" placeholder="Your email">
-
-      <label>Country</label>
-      <select id="country" required autocomplete="country">
-        <option value="">Choose your country</option>
-        <option value="MA">Morocco</option>
-        <option value="US">United States</option>
-        <option value="GB">United Kingdom</option>
-        <option value="CA">Canada</option>
-        <option value="FR">France</option>
-        <option value="ES">Spain</option>
-        <option value="DE">Germany</option>
-        <option value="IT">Italy</option>
-        <option value="NL">Netherlands</option>
-        <option value="BE">Belgium</option>
-        <option value="PT">Portugal</option>
-        <option value="CH">Switzerland</option>
-        <option value="AU">Australia</option>
-        <option value="JP">Japan</option>
-        <option value="AE">United Arab Emirates</option>
-        <option value="SA">Saudi Arabia</option>
-        <option value="TR">Turkey</option>
-        <option value="SE">Sweden</option>
-        <option value="NO">Norway</option>
-        <option value="DK">Denmark</option>
-        <option value="IE">Ireland</option>
-        <option value="AT">Austria</option>
-        <option value="PL">Poland</option>
-        <option value="GR">Greece</option>
-        <option value="MX">Mexico</option>
-        <option value="BR">Brazil</option>
-        <option value="IN">India</option>
-        <option value="NZ">New Zealand</option>
-      </select>
-
-      <label>State / Province / Region</label>
-      <input id="region" maxlength="100"
-        autocomplete="address-level1" placeholder="State or province">
-
-      <label>City</label>
-      <input id="city" required maxlength="100"
-        autocomplete="address-level2" placeholder="City">
-
-      <label>Address</label>
-      <input id="address" required maxlength="250"
-        autocomplete="street-address" placeholder="Street and address">
-
-      <label>Postal code</label>
-      <input id="postal" required maxlength="40"
-        autocomplete="postal-code" placeholder="Postal code">
-
-      <label>Phone number</label>
-      <input id="phone" type="tel" required maxlength="40"
-        autocomplete="tel" placeholder="Your phone number">
-
-      <button class="full" id="continueButton"
-        type="button" onclick="startPayPal()">
-        CONTINUE TO SANDBOX TEST
-      </button>
-    </form>
-
-    <div id="paypal-button-container"></div>
-    <p class="note" id="checkoutMessage"></p>
-
-    <div class="sandbox-notice">
-      <strong>Secure PayPal Sandbox testing.</strong>
-      Shipping and taxes are not included yet.
-    </div>
-
-  </div>
+<div class="sandbox-notice">
+  Secure PayPal Sandbox testing. Shipping and taxes are not included yet.
 </div>
 
 <footer>
-  © 2026 HAVESOME® — ALL RIGHTS RESERVED.
+  <div>© 2026 HaveSome</div>
+  <div>WEAR YOUR VIBE.</div>
 </footer>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+
+    <div class="modal-top">
+      <h2 id="modal-title">Your product</h2>
+      <button class="close" onclick="closeModal()">×</button>
+    </div>
+
+    <div class="field">
+      <label>SELECT SIZE / VARIANT</label>
+      <select id="variant"></select>
+    </div>
+
+    <div class="price-note">
+      Final test price is calculated at checkout.
+    </div>
+
+    <div class="field">
+      <label>FULL NAME</label>
+      <input id="fullName" placeholder="Your full name" autocomplete="name">
+    </div>
+
+    <div class="field">
+      <label>EMAIL</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+
+    <div class="field">
+      <label>COUNTRY CODE (2 LETTERS)</label>
+      <input id="country" maxlength="2" placeholder="US" autocomplete="country">
+    </div>
+
+    <div class="field">
+      <label>STATE / REGION</label>
+      <input id="region" placeholder="State or region" autocomplete="address-level1">
+    </div>
+
+    <div class="field">
+      <label>CITY</label>
+      <input id="city" placeholder="City" autocomplete="address-level2">
+    </div>
+
+    <div class="field">
+      <label>STREET ADDRESS</label>
+      <input id="address" placeholder="Street address" autocomplete="street-address">
+    </div>
+
+    <div class="field">
+      <label>POSTAL CODE</label>
+      <input id="postal" placeholder="Postal code" autocomplete="postal-code">
+    </div>
+
+    <div class="field">
+      <label>PHONE</label>
+      <input id="phone" type="tel" placeholder="Phone number" autocomplete="tel">
+    </div>
+
+    <div id="paypal-button-container"></div>
+    <div id="message"></div>
+
+  </div>
+</div>
 
 <script>
 const API =
-"https://havesome-apimarwaneouu140workersdev.workers.dev";
+  "https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
 
-const PRODUCTS_URL =
-API + "/api/products?shop_id=29985607";
+const productsContainer = document.getElementById("products");
+const modal = document.getElementById("modal");
 
-let products = [];
 let selectedProduct = null;
-let selectedVariant = null;
-let paypalLoading = null;
-let paypalReady = false;
-let checkoutInProgress = false;
+let paypalButtonsRendered = false;
 
-const productsContainer =
-document.getElementById("products");
-
-function money(amount) {
-  return "$" + Number(amount).toFixed(2);
+function showMessage(message) {
+  document.getElementById("message").textContent = message;
 }
 
-function basePrice(cents) {
-  return Number(cents) / 100;
+function closeModal() {
+  modal.classList.remove("open");
+  document.getElementById("paypal-button-container").innerHTML = "";
+  document.getElementById("message").textContent = "";
+  paypalButtonsRendered = false;
+}
+
+function getImage(product) {
+  const images = product.images || [];
+
+  const first = images.find(image => image && image.src);
+
+  return first ? first.src : "";
+}
+
+function getVariantName(variant) {
+  if (variant.title) return variant.title;
+
+  if (Array.isArray(variant.options)) {
+    return variant.options.join(" / ");
+  }
+
+  return "Variant " + variant.id;
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
 async function loadProducts() {
+  productsContainer.innerHTML =
+    '<div class="status">Loading products...</div>';
+
   try {
-    const response = await fetch(PRODUCTS_URL);
+    const response = await fetch(API + "/api/products?shop_id=29985607");
 
     if (!response.ok) {
-      throw new Error("Could not load products: " + response.status);
+      throw new Error("API returned HTTP " + response.status);
     }
 
-    const data = await response.json();
-    products = data.data || [];
-    productsContainer.innerHTML = "";
+    const result = await response.json();
 
-    if (!products.length) {
-      productsContainer.innerHTML = "<p>No products available.</p>";
+    if (result.error) {
+      throw new Error(result.error);
+    }
+
+    const products = Array.isArray(result)
+      ? result
+      : Array.isArray(result.data)
+        ? result.data
+        : [];
+
+    const available = products.filter(product =>
+      product &&
+      product.id &&
+      Array.isArray(product.variants) &&
+      product.variants.some(variant => variant.is_enabled)
+    );
+
+    document.getElementById("product-count").textContent =
+      available.length + " PRODUCTS";
+
+    if (!available.length) {
+      productsContainer.innerHTML =
+        '<div class="status">No published products found in your Printify shop.</div>';
       return;
     }
 
-    products.forEach(product => {
-      const variants = (product.variants || [])
-        .filter(v => v.is_enabled);
+    productsContainer.innerHTML = "";
 
-      if (!variants.length) return;
-
-      const image =
-        product.images?.find(i => i.is_default)?.src ||
-        product.images?.[0]?.src || "";
-
-      const lowestPrice = Math.min(
-        ...variants.map(v => basePrice(v.price))
-      );
-
+    available.forEach(product => {
+      const image = getImage(product);
       const card = document.createElement("article");
       card.className = "product";
 
       const img = document.createElement("img");
-      img.src = image;
+      img.src = image || "";
       img.alt = product.title || "HaveSome product";
+      img.loading = "lazy";
 
       const info = document.createElement("div");
       info.className = "product-info";
 
       const title = document.createElement("h3");
-      title.textContent = product.title || "HaveSome Product";
+      title.textContent = product.title || "HaveSome product";
 
-      const price = document.createElement("div");
-      price.className = "price";
-      price.textContent = "From " + money(lowestPrice);
-
-      const note = document.createElement("p");
-      note.className = "note";
-      note.textContent = "Shipping and taxes are not included yet.";
+      const description = document.createElement("p");
+      description.textContent = "Choose your variant at checkout";
 
       const button = document.createElement("button");
-      button.textContent = "VIEW PRODUCT";
-      button.onclick = () => showProduct(product);
+      button.textContent = "SELECT PRODUCT";
+      button.addEventListener("click", () => openProduct(product));
 
-      info.append(title, price, note, button);
+      info.append(title, description, button);
       card.append(img, info);
       productsContainer.appendChild(card);
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Product loading error:", error);
+
     productsContainer.innerHTML =
-      "<p>Unable to load products. Please refresh.</p>";
+      '<div class="status">Unable to load products. ' +
+      escapeHTML(error.message) +
+      '. Please refresh.</div>';
   }
 }
 
-function showProduct(product) {
+function openProduct(product) {
   selectedProduct = product;
 
-  const image =
-    product.images?.find(i => i.is_default)?.src ||
-    product.images?.[0]?.src || "";
+  document.getElementById("modal-title").textContent =
+    product.title || "Your product";
 
-  document.getElementById("detailImage").src = image;
-  document.getElementById("detailTitle").textContent =
-    product.title || "HaveSome Product";
-
-  const select = document.getElementById("variantSelect");
+  const select = document.getElementById("variant");
   select.innerHTML = "";
 
-  const variants = (product.variants || [])
-    .filter(v => v.is_enabled);
+  const variants = (product.variants || []).filter(
+    variant => variant.is_enabled
+  );
 
   variants.forEach(variant => {
     const option = document.createElement("option");
-    option.value = String(variant.id);
-
-    const optionNames = (product.options || [])
-      .map((productOption, index) => {
-        const valueId = variant.options?.[index];
-        const choice = productOption.values?.find(
-          v => String(v.id) === String(valueId)
-        );
-        return choice?.title || "";
-      })
-      .filter(Boolean)
-      .join(" / ");
-
-    option.textContent =
-      (optionNames || "Standard variant") +
-      " — " + money(basePrice(variant.price));
-
+    option.value = variant.id;
+    option.textContent = getVariantName(variant);
     select.appendChild(option);
   });
 
-  select.onchange = updateSelectedVariant;
-  select.selectedIndex = 0;
-  updateSelectedVariant();
+  if (!variants.length) {
+    showMessage("No available variants for this product.");
+    return;
+  }
 
-  document.getElementById("productOverlay").style.display = "block";
+  modal.classList.add("open");
+  loadPayPal();
 }
 
-function updateSelectedVariant() {
-  if (!selectedProduct) return;
-
-  const id = String(
-    document.getElementById("variantSelect").value
-  );
-
-  selectedVariant = selectedProduct.variants.find(
-    v => String(v.id) === id && v.is_enabled
-  );
-
-  if (!selectedVariant) return;
-
-  document.getElementById("detailPrice").textContent =
-    money(basePrice(selectedVariant.price));
-}
-
-function closeProduct() {
-  document.getElementById("productOverlay").style.display = "none";
-}
-
-function openCheckout() {
-  if (!selectedProduct || !selectedVariant) return;
-
-  document.getElementById("orderSummary").innerHTML = "";
-
-  const title = document.createElement("p");
-  title.textContent = selectedProduct.title;
-
-  const price = document.createElement("p");
-  price.textContent =
-    "Product base price: " + money(basePrice(selectedVariant.price));
-
-  const note = document.createElement("p");
-  note.className = "note";
-  note.textContent =
-    "Shipping and taxes are not included yet.";
-
-  document.getElementById("orderSummary").append(title, price, note);
-
-  document.getElementById("productOverlay").style.display = "none";
-  document.getElementById("checkoutOverlay").style.display = "block";
-
-  document.getElementById("checkoutMessage").textContent = "";
-  document.getElementById("paypal-button-container").innerHTML = "";
-
-  paypalReady = false;
-  checkoutInProgress = false;
-}
-
-function closeCheckout() {
-  document.getElementById("checkoutOverlay").style.display = "none";
-}
-
-function getCustomerDetails() {
+function getCustomer() {
   return {
     fullName: document.getElementById("fullName").value.trim(),
     email: document.getElementById("email").value.trim(),
-    country: document.getElementById("country").value,
+    country: document.getElementById("country").value.trim().toUpperCase(),
     region: document.getElementById("region").value.trim(),
     city: document.getElementById("city").value.trim(),
     address: document.getElementById("address").value.trim(),
@@ -649,66 +584,81 @@ function getCustomerDetails() {
   };
 }
 
-async function loadPayPal() {
-  if (window.paypal) return;
-  if (paypalLoading) return paypalLoading;
+function validateCustomer(customer) {
+  if (
+    !customer.fullName ||
+    !customer.email ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email) ||
+    !/^[A-Z]{2}$/.test(customer.country) ||
+    !customer.city ||
+    !customer.address ||
+    !customer.postal ||
+    !customer.phone
+  ) {
+    showMessage("Please complete all required shipping details.");
+    return false;
+  }
 
-  paypalLoading = (async () => {
-    const response = await fetch(API + "/api/paypal/config");
-    const config = await response.json();
+  if (customer.fullName.trim().split(/\s+/).length < 2) {
+    showMessage("Please enter your first and last name.");
+    return false;
+  }
 
-    if (!response.ok || !config.clientId) {
-      throw new Error(config.error || "Could not connect to PayPal");
-    }
-
-    const script = document.createElement("script");
-    script.src =
-      "https://www.paypal.com/sdk/js?client-id=" +
-      encodeURIComponent(config.clientId) +
-      "&currency=USD&intent=capture";
-
-    script.async = true;
-    document.body.appendChild(script);
-
-    await new Promise((resolve, reject) => {
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Could not load PayPal"));
-    });
-  })();
-
-  return paypalLoading;
+  return true;
 }
 
-async function startPayPal() {
-  const form = document.getElementById("checkoutForm");
-  const message = document.getElementById("checkoutMessage");
-  const button = document.getElementById("continueButton");
-
-  if (!form.reportValidity()) return;
-
-  if (!selectedProduct || !selectedVariant) {
-    message.textContent = "Please select a product first.";
-    return;
-  }
-
-  if (paypalReady) {
-    message.textContent = "PayPal Sandbox is ready below.";
-    return;
-  }
-
-  if (checkoutInProgress) return;
-
-  checkoutInProgress = true;
-  button.disabled = true;
-  message.textContent = "Preparing Sandbox checkout...";
+async function loadPayPal() {
+  if (paypalButtonsRendered) return;
 
   try {
-    await loadPayPal();
-    const customer = getCustomerDetails();
+    showMessage("Preparing secure Sandbox checkout...");
 
-    const buttons = window.paypal.Buttons({
+    const response = await fetch(API + "/api/paypal/config");
+
+    if (!response.ok) {
+      throw new Error("Could not load PayPal configuration");
+    }
+
+    const config = await response.json();
+
+    if (!config.clientId) {
+      throw new Error("PayPal Client ID is missing");
+    }
+
+    if (config.sandbox !== true) {
+      throw new Error("This storefront is configured for Sandbox testing only.");
+    }
+
+    if (!window.paypal) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+
+        script.src =
+          "https://www.paypal.com/sdk/js?client-id=" +
+          encodeURIComponent(config.clientId) +
+          "&currency=USD&intent=capture";
+
+        script.onload = resolve;
+        script.onerror = () => reject(
+          new Error("PayPal SDK could not load")
+        );
+
+        document.head.appendChild(script);
+      });
+    }
+
+    paypalButtonsRendered = true;
+    document.getElementById("message").textContent = "";
+
+    window.paypal.Buttons({
       createOrder: async function() {
-        message.textContent = "Preparing your Sandbox payment...";
+        const customer = getCustomer();
+
+        if (!validateCustomer(customer)) {
+          throw new Error("Please complete your shipping details.");
+        }
+
+        const variantId = document.getElementById("variant").value;
 
         const response = await fetch(
           API + "/api/paypal/create-order",
@@ -717,8 +667,8 @@ async function startPayPal() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               product_id: selectedProduct.id,
-              variant_id: selectedVariant.id,
-              customer: customer
+              variant_id: variantId,
+              customer
             })
           }
         );
@@ -726,14 +676,19 @@ async function startPayPal() {
         const data = await response.json();
 
         if (!response.ok || !data.id) {
-          throw new Error(data.error || "Could not create payment");
+          throw new Error(data.error || "Could not create Sandbox order");
         }
+
+        showMessage(
+          "Sandbox test total: $" + data.amount +
+          ". Shipping quote: $" + data.shipping
+        );
 
         return data.id;
       },
 
       onApprove: async function(data) {
-        message.textContent = "Confirming Sandbox payment...";
+        showMessage("Processing Sandbox payment...");
 
         const response = await fetch(
           API + "/api/paypal/capture-order",
@@ -747,47 +702,25 @@ async function startPayPal() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          throw new Error(
-            result.error || "Payment confirmation failed"
-          );
+          throw new Error(result.error || "Sandbox payment failed");
         }
 
-        message.textContent =
-          "Sandbox payment successful! This was a test payment only. No real Printify order has been submitted.";
-
-        document.getElementById("paypal-button-container").innerHTML = "";
-        paypalReady = false;
-        checkoutInProgress = false;
-        button.disabled = false;
-      },
-
-      onCancel: function() {
-        message.textContent = "Payment cancelled. You can try again.";
-        checkoutInProgress = false;
-        button.disabled = false;
+        showMessage(
+          "Sandbox payment successful! Order ID: " +
+          result.orderID +
+          ". No real Printify order was submitted."
+        );
       },
 
       onError: function(error) {
-        console.error("PayPal checkout error:", error);
-        message.textContent =
-          error.message || "Checkout error. Check the Worker logs.";
-        checkoutInProgress = false;
-        button.disabled = false;
+        console.error("PayPal error:", error);
+        showMessage(error.message || "PayPal Sandbox checkout error.");
       }
-    });
-
-    await buttons.render("#paypal-button-container");
-
-    paypalReady = true;
-    message.textContent =
-      "PayPal Sandbox is ready below. Shipping and taxes are not included yet.";
+    }).render("#paypal-button-container");
 
   } catch (error) {
     console.error(error);
-    message.textContent = error.message || "Something went wrong.";
-    paypalLoading = null;
-    checkoutInProgress = false;
-    button.disabled = false;
+    showMessage(error.message || "Could not load PayPal.");
   }
 }
 
