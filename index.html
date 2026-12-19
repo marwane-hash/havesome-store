@@ -460,6 +460,22 @@ function renderCollection(products, cached = false) {
   });
 }
 
+function renderConceptCollection() {
+  const shapes = [
+    ["T-shirt concept", "#d5c4a9", '<path d="M125 75 75 102 48 160 94 182 113 150 113 300 247 300 247 150 266 182 312 160 285 102 235 75 210 70 Q180 105 150 70Z"/>'],
+    ["Hoodie concept", "#747d76", '<path d="M145 88 Q125 43 180 32 Q235 43 215 88 L260 110 302 244 266 258 240 181 240 310 120 310 120 181 94 258 58 244 100 110Z"/><path d="M145 230 215 230 228 268 132 268Z" fill="none"/>'],
+    ["Cap concept", "#a17d6c", '<path d="M64 206 Q70 104 176 95 Q265 105 276 205 L300 220 Q274 249 191 237 L72 226Z"/><path d="M175 96 Q153 149 155 206 M64 206 Q170 188 276 205" fill="none"/>']
+  ];
+  const concepts = shapes.map(([title, color, shape], index) => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" fill="#e8e3da"/><g fill="'+color+'" stroke="#554d45" stroke-width="3" stroke-linejoin="round">'+shape+'</g></svg>';
+    return {id:"concept-"+index,title,images:[{src:"data:image/svg+xml,"+encodeURIComponent(svg)}]};
+  });
+  renderCollection(concepts, true);
+  const note = productsContainer.querySelector(".status p");
+  if (note) note.textContent = "Illustrative concepts only. The live collection is currently unavailable, and checkout is disabled.";
+  document.getElementById("product-count").textContent = "Concept preview";
+}
+
 async function loadProducts() {
   productsContainer.innerHTML =
     '<div class="status">Loading products...</div>';
@@ -504,17 +520,7 @@ async function loadProducts() {
         return;
       }
     } catch {}
-    document.getElementById("product-count").textContent = "Collection unavailable";
-    productsContainer.replaceChildren();
-    const status = document.createElement("div");
-    status.className = "status";
-    const message = document.createElement("p");
-    message.textContent = "We couldn't load the collection right now.";
-    const retry = document.createElement("button");
-    retry.textContent = "Try again";
-    retry.addEventListener("click", loadProducts);
-    status.append(message, retry);
-    productsContainer.append(status);
+    renderConceptCollection();
   }
 }
 
