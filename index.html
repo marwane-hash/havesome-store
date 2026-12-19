@@ -382,6 +382,21 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
   </div>
 </div>
 
+<style>
+.bag-open,.bag-dialog button{font:inherit;cursor:pointer}
+.bag-open{border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:7px 12px}
+.bag-dialog{width:min(92vw,520px);border:0;border-radius:16px;padding:22px;color:#191919}
+.bag-dialog::backdrop{background:#0008}
+.bag-heading,.bag-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bag-heading h2,.bag-row p{margin:0}
+.bag-row{padding:14px 0;border-top:1px solid #ddd}
+.bag-dialog label{display:grid;gap:6px;margin:12px 0}
+.bag-dialog input,.bag-dialog select{font:inherit;padding:8px;max-width:100%}
+.bag-row input{width:68px}
+.bag-dialog button{padding:8px 12px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#191919}
+</style>
+<script src="shopping-preview.js"></script>
+<script src="catalog-preview.js"></script>
 <script>
 const API =
 "https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
@@ -439,7 +454,9 @@ function renderCollection(products, cached = false) {
     const card = document.createElement("article");
     card.className = "product";
     const img = document.createElement("img");
-    img.src = getImage(product);
+    const image = getImage(product);
+    if (image) img.src = image;
+    else img.hidden = true;
     img.alt = product.title || "HaveSome product";
     img.loading = "lazy";
     const info = document.createElement("div");
@@ -455,6 +472,7 @@ function renderCollection(products, cached = false) {
       button.addEventListener("click", () => openProduct(product));
       info.append(button);
     }
+    globalThis.ShoppingPreview.addCardAction(info,product,cached);
     card.append(img, info);
     productsContainer.appendChild(card);
   });
@@ -512,6 +530,11 @@ async function loadProducts() {
     renderCollection(available);
   } catch (error) {
     console.error("Product loading error:", error);
+    const imported = CatalogPreview.read();
+    if (imported && imported.length) {
+      showImportedCatalog(imported);
+      return;
+    }
     try {
       const saved = JSON.parse(localStorage.getItem("havesome-collection-preview") || "[]");
       if (Array.isArray(saved) && saved.length) {
@@ -522,6 +545,13 @@ async function loadProducts() {
     } catch {}
     renderConceptCollection();
   }
+}
+
+function showImportedCatalog(products) {
+  renderCollection(products, true);
+  const note = productsContainer.querySelector(".status p");
+  if (note) note.textContent = "Imported catalog preview. Checkout is disabled for these products.";
+  document.getElementById("product-count").textContent = "Imported preview";
 }
 
 function openProduct(product) {
@@ -681,6 +711,9 @@ async function loadPayPal() {
 }
 
 loadProducts();
+</script>
+<script>
+CatalogPreview.mount(showImportedCatalog, loadProducts);
 </script>
 
 <script>
