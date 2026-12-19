@@ -160,14 +160,49 @@ footer{
   .notice{margin:0 5% 35px}
   footer{padding:25px 5%}
 }
+/* Mobile shopping navigation and readable collection cards */
+section[id]{scroll-margin-top:92px}
+.skip-link{
+  position:absolute;left:12px;top:-80px;z-index:20;
+  background:var(--accent);color:#111;padding:12px 16px;font-weight:bold;
+}
+.skip-link:focus{top:12px}
+nav a{display:inline-flex;align-items:center;min-height:44px}
+.product-info{display:grid;gap:8px}
+.product h3{font-size:18px}
+.product p{margin:0;line-height:1.5}
+.product button,.primary-button,.hero a{min-height:44px}
+.collection-search{display:grid;gap:6px;max-width:420px;margin:0 0 24px;color:#bbb;font-size:14px}
+.collection-search input{width:100%;padding:12px 14px;border:1px solid #444;background:#191919;color:white;border-radius:4px}
+.product[hidden],#collection-empty[hidden]{display:none}
+#collection-empty{color:#aaa;padding:16px 0}
+@media(max-width:560px){
+  header{flex-direction:row;align-items:center;gap:8px;min-height:64px}
+  .logo{font-size:23px;white-space:nowrap}
+  nav{flex-wrap:nowrap;gap:10px}
+  nav a{font-size:10px}
+  nav a[href="#contact"]{display:none}
+  section[id]{scroll-margin-top:76px}
+  .hero{min-height:350px;padding:62px 5%}
+  .hero h1{font-size:clamp(48px,13vw,72px);letter-spacing:-3px}
+  .section-heading{align-items:flex-start;gap:10px}
+  .section-heading h2{font-size:26px}
+  .products{gap:16px}
+  .product img{aspect-ratio:4/5}
+  .modal{align-items:flex-start}
+  .modal-content{padding:18px}
+  .field input,.field select{font-size:16px;min-height:44px}
+}
 </style>
 </head>
 
 <body>
 
+<a class="skip-link" href="#shop">Skip to collection</a>
+
 <header>
   <a class="logo" href="#">HAVE<span>SOME.</span></a>
-  <nav>
+  <nav aria-label="Store navigation">
     <a href="#shop">SHOP</a>
     <a href="#about">ABOUT</a>
     <a href="#shipping">SHIPPING</a>
@@ -188,6 +223,11 @@ footer{
     <h2>THE COLLECTION</h2>
     <span id="product-count">Loading...</span>
   </div>
+  <label class="collection-search" for="collection-query">
+    Search the collection
+    <input id="collection-query" type="search" placeholder="Search by product name">
+  </label>
+  <p id="collection-empty" hidden>No products match your search.</p>
   <div class="products" id="products">
     <div class="status">Loading products...</div>
   </div>
@@ -294,46 +334,46 @@ footer{
   <div class="modal-content">
     <div class="modal-top">
       <h2 id="modal-title">Your product</h2>
-      <button class="close" onclick="closeModal()">×</button>
+      <button class="close" aria-label="Close product details" onclick="closeModal()">×</button>
     </div>
 
     <div class="field">
-      <label>SELECT SIZE / VARIANT</label>
+      <label for="variant">SELECT SIZE / VARIANT</label>
       <select id="variant"></select>
     </div>
 
     <div class="price-note">Final test price is calculated at checkout.</div>
 
     <div class="field">
-      <label>FULL NAME</label>
+      <label for="fullName">FULL NAME</label>
       <input id="fullName" placeholder="Your full name" autocomplete="name">
     </div>
     <div class="field">
-      <label>EMAIL</label>
+      <label for="email">EMAIL</label>
       <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
     </div>
     <div class="field">
-      <label>COUNTRY CODE (2 LETTERS)</label>
+      <label for="country">COUNTRY CODE (2 LETTERS)</label>
       <input id="country" maxlength="2" placeholder="US" autocomplete="country">
     </div>
     <div class="field">
-      <label>STATE / REGION</label>
+      <label for="region">STATE / REGION</label>
       <input id="region" placeholder="State or region" autocomplete="address-level1">
     </div>
     <div class="field">
-      <label>CITY</label>
+      <label for="city">CITY</label>
       <input id="city" placeholder="City" autocomplete="address-level2">
     </div>
     <div class="field">
-      <label>STREET ADDRESS</label>
+      <label for="address">STREET ADDRESS</label>
       <input id="address" placeholder="Street address" autocomplete="street-address">
     </div>
     <div class="field">
-      <label>POSTAL CODE</label>
+      <label for="postal">POSTAL CODE</label>
       <input id="postal" placeholder="Postal code" autocomplete="postal-code">
     </div>
     <div class="field">
-      <label>PHONE</label>
+      <label for="phone">PHONE</label>
       <input id="phone" type="tel" placeholder="Phone number" autocomplete="tel">
     </div>
 
@@ -382,6 +422,44 @@ function escapeHTML(value) {
   })[char]);
 }
 
+function renderCollection(products, cached = false) {
+  productsContainer.replaceChildren();
+  if (cached) {
+    const note = document.createElement("div");
+    note.className = "status";
+    const message = document.createElement("p");
+    message.textContent = "Showing the last saved collection. Checkout is unavailable until products reload.";
+    const retry = document.createElement("button");
+    retry.textContent = "Refresh collection";
+    retry.addEventListener("click", loadProducts);
+    note.append(message, retry);
+    productsContainer.append(note);
+  }
+  products.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "product";
+    const img = document.createElement("img");
+    img.src = getImage(product);
+    img.alt = product.title || "HaveSome product";
+    img.loading = "lazy";
+    const info = document.createElement("div");
+    info.className = "product-info";
+    const title = document.createElement("h3");
+    title.textContent = product.title || "HaveSome product";
+    const description = document.createElement("p");
+    description.textContent = cached ? "Collection preview" : "Choose your variant at checkout";
+    info.append(title, description);
+    if (!cached) {
+      const button = document.createElement("button");
+      button.textContent = "SELECT PRODUCT";
+      button.addEventListener("click", () => openProduct(product));
+      info.append(button);
+    }
+    card.append(img, info);
+    productsContainer.appendChild(card);
+  });
+}
+
 async function loadProducts() {
   productsContainer.innerHTML =
     '<div class="status">Loading products...</div>';
@@ -412,39 +490,31 @@ async function loadProducts() {
       return;
     }
 
-    productsContainer.innerHTML = "";
-
-    available.forEach(product => {
-      const card = document.createElement("article");
-      card.className = "product";
-
-      const img = document.createElement("img");
-      img.src = getImage(product);
-      img.alt = product.title || "HaveSome product";
-      img.loading = "lazy";
-
-      const info = document.createElement("div");
-      info.className = "product-info";
-
-      const title = document.createElement("h3");
-      title.textContent = product.title || "HaveSome product";
-
-      const description = document.createElement("p");
-      description.textContent = "Choose your variant at checkout";
-
-      const button = document.createElement("button");
-      button.textContent = "SELECT PRODUCT";
-      button.addEventListener("click", () => openProduct(product));
-
-      info.append(title, description, button);
-      card.append(img, info);
-      productsContainer.appendChild(card);
-    });
+    try {
+      localStorage.setItem("havesome-collection-preview", JSON.stringify(available));
+    } catch {}
+    renderCollection(available);
   } catch (error) {
     console.error("Product loading error:", error);
-    productsContainer.innerHTML =
-      '<div class="status">Unable to load products. ' +
-      escapeHTML(error.message) + '. Please refresh.</div>';
+    try {
+      const saved = JSON.parse(localStorage.getItem("havesome-collection-preview") || "[]");
+      if (Array.isArray(saved) && saved.length) {
+        document.getElementById("product-count").textContent = "Saved collection";
+        renderCollection(saved, true);
+        return;
+      }
+    } catch {}
+    document.getElementById("product-count").textContent = "Collection unavailable";
+    productsContainer.replaceChildren();
+    const status = document.createElement("div");
+    status.className = "status";
+    const message = document.createElement("p");
+    message.textContent = "We couldn't load the collection right now.";
+    const retry = document.createElement("button");
+    retry.textContent = "Try again";
+    retry.addEventListener("click", loadProducts);
+    status.append(message, retry);
+    productsContainer.append(status);
   }
 }
 
@@ -607,5 +677,23 @@ async function loadPayPal() {
 loadProducts();
 </script>
 
+<script>
+const collectionQuery=document.getElementById('collection-query');
+const collectionGrid=document.getElementById('products');
+const collectionEmpty=document.getElementById('collection-empty');
+function filterCollection(){
+  const query=collectionQuery.value.trim().toLowerCase();
+  const cards=Array.from(collectionGrid.querySelectorAll('.product'));
+  let visible=0;
+  cards.forEach(card=>{
+    const match=(card.querySelector('h3')?.textContent||'').toLowerCase().includes(query);
+    card.hidden=!match;
+    if(match)visible++;
+  });
+  collectionEmpty.hidden=!query||!cards.length||visible>0;
+}
+collectionQuery.addEventListener('input',filterCollection);
+new MutationObserver(filterCollection).observe(collectionGrid,{childList:true});
+</script>
 </body>
 </html>
