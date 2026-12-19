@@ -399,6 +399,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 <script src="shopping-preview.js"></script>
 <script src="catalog-preview.js"></script>
 <script src="catalog-snapshot.js"></script>
+<script src="catalog-collection.js"></script>
 <script>
 const API =
 "https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
@@ -453,6 +454,7 @@ function renderCollection(products, cached = false) {
     productsContainer.append(note);
   }
   products.forEach(product => {
+    const previewOnly = cached || product.previewOnly === true;
     const card = document.createElement("article");
     card.className = "product";
     const img = document.createElement("img");
@@ -468,13 +470,23 @@ function renderCollection(products, cached = false) {
     const description = document.createElement("p");
     description.textContent = product.summary || (cached ? "Collection preview" : "Choose your variant at checkout");
     info.append(title, description);
-    if (!cached) {
+    if (product.price) {
+      const price = document.createElement("p");
+      price.textContent = "Listed price " + product.price + " USD";
+      info.append(price);
+    }
+    if (product.previewOnly) {
+      const status = document.createElement("p");
+      status.textContent = "Printify preview · checkout unavailable";
+      info.append(status);
+    }
+    if (!previewOnly) {
       const button = document.createElement("button");
       button.textContent = "SELECT PRODUCT";
       button.addEventListener("click", () => openProduct(product));
       info.append(button);
     }
-    globalThis.ShoppingPreview.addCardAction(info,product,cached);
+    globalThis.ShoppingPreview.addCardAction(info,product,previewOnly);
     card.append(img, info);
     productsContainer.appendChild(card);
   });
@@ -517,10 +529,18 @@ async function loadProducts() {
       product.variants.some(variant => variant.is_enabled)
     );
 
+    const hoodies = globalThis.HaveSomeHoodies || [];
+    const collection = [...available.map(product =>
+      hoodies.some(item => item.id === product.id)
+        ? {...product, previewOnly: true, price: hoodies.find(item => item.id === product.id).price}
+        : product
+    ), ...hoodies.filter(
+      item => !available.some(product => product.id === item.id)
+    )];
     document.getElementById("product-count").textContent =
-      available.length + " PRODUCTS";
+      collection.length + " PRODUCTS";
 
-    if (!available.length) {
+    if (!collection.length) {
       productsContainer.innerHTML =
         '<div class="status">No published products found.</div>';
       return;
@@ -529,7 +549,7 @@ async function loadProducts() {
     try {
       localStorage.setItem("havesome-collection-preview", JSON.stringify(available));
     } catch {}
-    renderCollection(available);
+    renderCollection(collection);
   } catch (error) {
     console.error("Product loading error:", error);
     const imported = CatalogPreview.read();
@@ -541,12 +561,18 @@ async function loadProducts() {
       const saved = JSON.parse(localStorage.getItem("havesome-collection-preview") || "[]");
       if (Array.isArray(saved) && saved.length) {
         document.getElementById("product-count").textContent = "Saved collection";
-        renderCollection(saved, true);
+        const collection = [...saved, ...(globalThis.HaveSomeHoodies || []).filter(
+          item => !saved.some(product => product.id === item.id)
+        )];
+        renderCollection(collection, true);
         return;
       }
     } catch {}
     if (globalThis.HaveSomeCatalogSnapshot?.length) {
-      renderCollection(HaveSomeCatalogSnapshot, true);
+      const collection = [...HaveSomeCatalogSnapshot, ...(globalThis.HaveSomeHoodies || []).filter(
+        item => !HaveSomeCatalogSnapshot.some(product => product.id === item.id)
+      )];
+      renderCollection(collection, true);
       const note = productsContainer.querySelector(".status p");
       if (note) note.textContent = "Showing a saved catalog snapshot. Availability may have changed. Checkout is disabled until the live collection loads.";
       document.getElementById("product-count").textContent = "Saved catalog";
