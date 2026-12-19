@@ -393,10 +393,12 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 .bag-dialog label{display:grid;gap:6px;margin:12px 0}
 .bag-dialog input,.bag-dialog select{font:inherit;padding:8px;max-width:100%}
 .bag-row input{width:68px}
+.bag-product-image{display:block;width:100%;max-height:260px;object-fit:contain;margin:12px 0;background:#f4f1ec;border-radius:10px}
 .bag-dialog button{padding:8px 12px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#191919}
 </style>
 <script src="shopping-preview.js"></script>
 <script src="catalog-preview.js"></script>
+<script src="catalog-snapshot.js"></script>
 <script>
 const API =
 "https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
@@ -464,7 +466,7 @@ function renderCollection(products, cached = false) {
     const title = document.createElement("h3");
     title.textContent = product.title || "HaveSome product";
     const description = document.createElement("p");
-    description.textContent = cached ? "Collection preview" : "Choose your variant at checkout";
+    description.textContent = product.summary || (cached ? "Collection preview" : "Choose your variant at checkout");
     info.append(title, description);
     if (!cached) {
       const button = document.createElement("button");
@@ -543,7 +545,12 @@ async function loadProducts() {
         return;
       }
     } catch {}
-    renderConceptCollection();
+    if (globalThis.HaveSomeCatalogSnapshot?.length) {
+      renderCollection(HaveSomeCatalogSnapshot, true);
+      const note = productsContainer.querySelector(".status p");
+      if (note) note.textContent = "Showing a saved catalog snapshot. Availability may have changed. Checkout is disabled until the live collection loads.";
+      document.getElementById("product-count").textContent = "Saved catalog";
+    } else renderConceptCollection();
   }
 }
 
