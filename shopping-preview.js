@@ -39,6 +39,22 @@
   }
   function choose(product,previewOnly){
     shell(product.title||'Product');
+    const images=Array.isArray(product.images)?product.images.filter(i=>i&&i.src).slice(0,3):[];
+    if(images.length){
+      let imageIndex=0;
+      const image=element('img');image.className='bag-product-image';image.alt=product.title||'Product';
+      const draw=()=>{image.src=images[imageIndex].src};
+      draw();dialog.append(image);
+      if(images.length>1){
+        const gallery=element('div');gallery.className='bag-heading';
+        const previous=element('button','Previous image'),next=element('button','Next image');
+        previous.type=next.type='button';
+        previous.onclick=()=>{imageIndex=(imageIndex+images.length-1)%images.length;draw()};
+        next.onclick=()=>{imageIndex=(imageIndex+1)%images.length;draw()};
+        gallery.append(previous,next);dialog.append(gallery);
+      }
+    }
+    if(product.summary)dialog.append(element('p',product.summary));
     const variants=Array.isArray(product.variants)?product.variants.filter(v=>v.is_enabled):[];
     const options=variants.length?variants:[{id:'concept',title:'Concept'}];
     const label=element('label','Size or variant');
