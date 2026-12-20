@@ -296,9 +296,10 @@ function renderCollection(products,cached=false){
   const description=document.createElement("p");
   description.textContent=product.summary||(cached?"Collection preview":"Choose your variant at checkout");
   info.append(title,description);
-  if(product.price){
-   const price=document.createElement("p");price.textContent="Listed price "+product.price+" USD";info.append(price);
-  }
+  const priceNote=document.createElement("p");
+  priceNote.className="card-price-note";
+  priceNote.textContent="Final price calculated at checkout based on your destination.";
+  info.append(priceNote);
   if(previewOnly){
    const status=document.createElement("p");
    status.textContent="Preview only · waiting for a matching live Printify product";info.append(status);
