@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -475,9 +474,9 @@ function renderCollection(products, cached = false) {
       price.textContent = "Listed price " + product.price + " USD";
       info.append(price);
     }
-    if (product.previewOnly) {
+    if (previewOnly) {
       const status = document.createElement("p");
-      status.textContent = "Printify preview · checkout unavailable";
+      status.textContent = "Preview only · waiting for a matching live Printify product";
       info.append(status);
     }
     if (!previewOnly) {
@@ -486,7 +485,11 @@ function renderCollection(products, cached = false) {
       button.addEventListener("click", () => openProduct(product));
       info.append(button);
     }
-    globalThis.ShoppingPreview.addCardAction(info,product,previewOnly);
+    // Only preview-only cards get the preview-bag action.
+    // Live Printify products use the SELECT PRODUCT checkout button above.
+    if (previewOnly && globalThis.ShoppingPreview?.addCardAction) {
+      globalThis.ShoppingPreview.addCardAction(info, product, true);
+    }
     card.append(img, info);
     productsContainer.appendChild(card);
   });
@@ -530,13 +533,20 @@ async function loadProducts() {
     );
 
     const hoodies = globalThis.HaveSomeHoodies || [];
-    const collection = [...available.map(product =>
-      hoodies.some(item => item.id === product.id)
-        ? {...product, previewOnly: true, price: hoodies.find(item => item.id === product.id).price}
-        : product
-    ), ...hoodies.filter(
-      item => !available.some(product => product.id === item.id)
-    )];
+    // Match saved hoodie display details to the LIVE Printify products.
+    // Live products keep their real variants and must remain checkout-enabled.
+    const collection = [
+      ...available.map(product => {
+        const saved = hoodies.find(item => String(item.id) === String(product.id));
+        return saved
+          ? {...product, price: saved.price, previewOnly: false}
+          : {...product, previewOnly: false};
+      }),
+      // Saved previews without a matching live Printify product stay previews.
+      ...hoodies
+        .filter(item => !available.some(product => String(product.id) === String(item.id)))
+        .map(item => ({...item, previewOnly: true}))
+    ];
     document.getElementById("product-count").textContent =
       collection.length + " PRODUCTS";
 
