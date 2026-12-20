@@ -122,6 +122,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 }
 section[id]{scroll-margin-top:92px}
 @media(max-width:560px){section[id]{scroll-margin-top:76px}}
+.card-price-note.visible-card-price{font-size:19px;font-weight:800;color:var(--accent);margin:12px 0 3px;letter-spacing:.2px}.card-shipping-note{font-size:12px;color:var(--muted);margin:0 0 12px}
 </style>
 </head>
 <body>
@@ -298,8 +299,23 @@ function renderCollection(products,cached=false){
   info.append(title,description);
   const priceNote=document.createElement("p");
   priceNote.className="card-price-note";
-  priceNote.textContent="Final price calculated at checkout based on your destination.";
+  const enabledVariants=(product.variants||[]).filter(v=>v&&v.is_enabled&&Number.isFinite(Number(v.price))&&Number(v.price)>0);
+  if(enabledVariants.length){
+   // Printify variant prices are in cents. Show a transparent starting price:
+   // production cost + $10 target profit + estimated PayPal fee, before shipping.
+   const lowestCostCents=Math.min(...enabledVariants.map(v=>Number(v.price)));
+   const feeRate=0.05, fixedFeeCents=50, targetProfitCents=1000;
+   const startingPriceCents=Math.ceil((lowestCostCents+targetProfitCents+fixedFeeCents)/(1-feeRate));
+   priceNote.classList.add("visible-card-price");
+   priceNote.textContent="From $"+(startingPriceCents/100).toFixed(2)+" USD + shipping";
+  }else{
+   priceNote.textContent=previewOnly?"Price coming soon":"Price shown at checkout";
+  }
   info.append(priceNote);
+  const shippingNote=document.createElement("p");
+  shippingNote.className="card-shipping-note";
+  shippingNote.textContent="Shipping calculated at checkout.";
+  info.append(shippingNote);
   if(previewOnly){
    const status=document.createElement("p");
    status.textContent="Preview only · waiting for a matching live Printify product";info.append(status);
