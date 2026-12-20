@@ -479,17 +479,28 @@ function renderCollection(products, cached = false) {
       status.textContent = "Preview only · waiting for a matching live Printify product";
       info.append(status);
     }
-    if (!previewOnly) {
-      const button = document.createElement("button");
-      button.textContent = "SELECT PRODUCT";
-      button.addEventListener("click", () => openProduct(product));
-      info.append(button);
-    }
-    // Only preview-only cards get the preview-bag action.
-    // Live Printify products use the SELECT PRODUCT checkout button above.
-    if (previewOnly && globalThis.ShoppingPreview?.addCardAction) {
-      globalThis.ShoppingPreview.addCardAction(info, product, true);
-    }
+    // Show SELECT PRODUCT on every card. Only products with live,
+    // enabled Printify variants can continue to checkout.
+    const button = document.createElement("button");
+    button.textContent = "SELECT PRODUCT";
+    button.addEventListener("click", () => {
+      const hasLiveVariants =
+        !previewOnly &&
+        Boolean(product.id) &&
+        Array.isArray(product.variants) &&
+        product.variants.some(variant => variant && variant.is_enabled);
+
+      if (!hasLiveVariants) {
+        alert("This hoodie is visible as a preview, but it is not connected to a live Printify product yet. It cannot be purchased until its Printify product and enabled variants are connected.");
+        return;
+      }
+
+      openProduct(product);
+    });
+    info.append(button);
+
+    // Keep the preview-bag action hidden: all cards use the same
+    // SELECT PRODUCT button, with checkout protected for preview items.
     card.append(img, info);
     productsContainer.appendChild(card);
   });
