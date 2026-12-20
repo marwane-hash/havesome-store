@@ -301,13 +301,10 @@ function renderCollection(products,cached=false){
   priceNote.className="card-price-note";
   const enabledVariants=(product.variants||[]).filter(v=>v&&v.is_enabled&&Number.isFinite(Number(v.price))&&Number(v.price)>0);
   if(enabledVariants.length){
-   // Printify variant prices are in cents. Show a transparent starting price:
-   // production cost + $10 target profit + estimated PayPal fee, before shipping.
-   const lowestCostCents=Math.min(...enabledVariants.map(v=>Number(v.price)));
-   const feeRate=0.05, fixedFeeCents=50, targetProfitCents=1000;
-   const startingPriceCents=Math.ceil((lowestCostCents+targetProfitCents+fixedFeeCents)/(1-feeRate));
+   // Advertised storefront starting price requested by the shop owner.
+   // Final checkout amount is still calculated from the selected variant and destination.
    priceNote.classList.add("visible-card-price");
-   priceNote.textContent="From $"+(startingPriceCents/100).toFixed(2)+" USD + shipping";
+   priceNote.textContent="$54.00 USD + shipping";
   }else{
    priceNote.textContent=previewOnly?"Price coming soon":"Price shown at checkout";
   }
