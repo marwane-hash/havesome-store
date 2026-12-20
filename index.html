@@ -7,400 +7,86 @@
 <title>HaveSome | Wear Your Vibe</title>
 
 <style>
-:root {
-  --bg:#101010;
-  --panel:#191919;
-  --accent:#d7ff45;
-  --text:#fff;
-  --muted:#999;
-}
+:root{--bg:#101010;--panel:#191919;--accent:#d7ff45;--text:#fff;--muted:#999}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit}
-header{
-  min-height:78px;padding:0 7%;display:flex;
-  align-items:center;justify-content:space-between;
-  border-bottom:1px solid #292929;
-  position:sticky;top:0;background:#101010;
-  z-index:5;
-}
+header{min-height:78px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292929;position:sticky;top:0;background:#101010;z-index:5}
 .logo{font-size:28px;font-weight:900;letter-spacing:-2px}
 .logo span{color:var(--accent)}
 nav{display:flex;gap:25px;align-items:center}
 nav a{font-size:12px;color:#ccc}
 nav a:hover{color:var(--accent)}
-.hero{
-  padding:100px 7%;min-height:440px;
-  background:radial-gradient(circle at 80% 30%,#303526,transparent 35%),#111;
-}
+.hero{padding:100px 7%;min-height:440px;background:radial-gradient(circle at 80% 30%,#303526,transparent 35%),#111}
 .hero small{color:var(--accent);letter-spacing:4px;font-weight:bold}
-.hero h1{
-  font-size:clamp(55px,10vw,110px);line-height:.9;
-  letter-spacing:-7px;margin:25px 0;max-width:850px;
-}
+.hero h1{font-size:clamp(55px,10vw,110px);line-height:.9;letter-spacing:-7px;margin:25px 0;max-width:850px}
 .hero h1 span{color:var(--accent)}
 .hero p{color:#aaa;max-width:430px;line-height:1.8}
-.hero a{
-  display:inline-block;background:var(--accent);color:#111;
-  padding:15px 25px;font-weight:bold;margin-top:15px;
-}
+.hero a{display:inline-block;background:var(--accent);color:#111;padding:15px 25px;font-weight:bold;margin-top:15px}
 section.content{padding:75px 7%}
-.section-heading{
-  display:flex;justify-content:space-between;
-  align-items:center;margin-bottom:30px;
-}
+.section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
 .section-heading h2{font-size:32px;margin:0}
 .section-heading span{font-size:13px;color:var(--muted)}
-.products{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:24px;
-}
-.product{
-  background:var(--panel);border:1px solid #292929;
-  overflow:hidden;border-radius:5px;
-}
-.product img{
-  width:100%;aspect-ratio:1;object-fit:cover;
-  display:block;background:#242424;
-}
-.product-info{padding:18px}
-.product h3{font-size:16px;margin:0 0 12px}
-.product p{color:var(--muted);font-size:13px}
-.product button,.primary-button{
-  width:100%;border:0;background:var(--accent);
-  color:#111;padding:14px;font-weight:900;
-  cursor:pointer;border-radius:3px;
-}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.product{background:var(--panel);border:1px solid #292929;overflow:hidden;border-radius:5px}
+.product-gallery{background:#242424}
+.product-main-image{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#242424}
+.product-thumbnails{display:flex;gap:8px;padding:10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#666 #222}
+.product-thumb{flex:0 0 58px;width:58px;height:58px;padding:0;border:1px solid #555;border-radius:3px;background:#171717;overflow:hidden;cursor:pointer}
+.product-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.product-thumb[aria-pressed="true"]{border:2px solid var(--accent)}
+.product-info{padding:18px;display:grid;gap:8px}
+.product h3{font-size:18px;margin:0 0 4px}
+.product p{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+.product button,.primary-button{width:100%;border:0;background:var(--accent);color:#111;padding:14px;font-weight:900;cursor:pointer;border-radius:3px}
 .product button:hover,.primary-button:hover{background:#fff}
-.status{
-  padding:40px;text-align:center;color:var(--muted);
-  grid-column:1/-1;
-}
-.about{
-  background:#171717;
-}
-.about p,.policy p{
-  color:#aaa;line-height:1.9;max-width:750px;
-}
-.policy-grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:20px;
-}
-.policy-card{
-  padding:25px;background:#191919;
-  border:1px solid #292929;border-radius:5px;
-}
+.status{padding:40px;text-align:center;color:var(--muted);grid-column:1/-1}
+.about{background:#171717}
+.about p,.policy p{color:#aaa;line-height:1.9;max-width:750px}
+.policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.policy-card{padding:25px;background:#191919;border:1px solid #292929;border-radius:5px}
 .policy-card h3{color:var(--accent);margin-top:0}
 .policy-card p{font-size:14px}
-.contact{
-  background:#171717;
-}
+.contact{background:#171717}
 .contact a{color:var(--accent)}
-footer{
-  padding:35px 7%;border-top:1px solid #292929;
-  display:flex;justify-content:space-between;
-  flex-wrap:wrap;gap:20px;color:#888;font-size:12px;
-}
+footer{padding:35px 7%;border-top:1px solid #292929;display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;color:#888;font-size:12px}
 .footer-links{display:flex;gap:18px;flex-wrap:wrap}
 .footer-links a:hover{color:var(--accent)}
-.notice{
-  margin:0 7% 50px;padding:17px;
-  border:1px solid #665c2c;color:#e9d889;
-  background:#252115;font-size:13px;line-height:1.7;
-}
-.modal{
-  position:fixed;inset:0;background:#000d;
-  display:none;justify-content:center;align-items:center;
-  padding:15px;z-index:10;overflow-y:auto;
-}
+.notice{margin:0 7% 50px;padding:17px;border:1px solid #665c2c;color:#e9d889;background:#252115;font-size:13px;line-height:1.7}
+.modal{position:fixed;inset:0;background:#000d;display:none;justify-content:center;align-items:center;padding:15px;z-index:10;overflow-y:auto}
 .modal.open{display:flex}
-.modal-content{
-  width:100%;max-width:510px;background:#191919;
-  border:1px solid #333;padding:25px;
-  border-radius:6px;margin:auto;
-}
+.modal-content{width:100%;max-width:510px;background:#191919;border:1px solid #333;padding:25px;border-radius:6px;margin:auto}
 .modal-top{display:flex;justify-content:space-between;align-items:center}
 .modal-top h2{font-size:21px}
-.close{
-  color:white;background:none;border:0;
-  font-size:28px;cursor:pointer;
-}
+.close{color:white;background:none;border:0;font-size:28px;cursor:pointer}
 .field{margin:14px 0}
-.field label{
-  display:block;font-size:12px;color:#aaa;margin-bottom:7px;
-}
-.field input,.field select{
-  width:100%;padding:13px;border:1px solid #444;
-  border-radius:3px;background:#101010;color:white;
-}
+.field label{display:block;font-size:12px;color:#aaa;margin-bottom:7px}
+.field input,.field select{width:100%;padding:13px;border:1px solid #444;border-radius:3px;background:#101010;color:white}
 .field input:focus,.field select:focus{border-color:var(--accent)}
 #paypal-button-container{margin-top:20px}
-#message{
-  font-size:13px;line-height:1.6;color:var(--accent);
-  margin-top:15px;overflow-wrap:anywhere;
-}
+#message{font-size:13px;line-height:1.6;color:var(--accent);margin-top:15px;overflow-wrap:anywhere}
 .price-note{color:var(--muted);font-size:12px;margin:12px 0}
-@media(max-width:800px){
-  .products{grid-template-columns:repeat(2,minmax(0,1fr))}
-  nav{gap:12px}
-  .hero h1{letter-spacing:-4px}
-}
-@media(max-width:560px){
-  header{padding:15px 5%;align-items:flex-start;gap:12px;flex-direction:column}
-  nav{flex-wrap:wrap}
-  .hero{padding:75px 5%}
-  section.content{padding:50px 5%}
-  .products,.policy-grid{grid-template-columns:1fr}
-  .notice{margin:0 5% 35px}
-  footer{padding:25px 5%}
-}
-/* Mobile shopping navigation and readable collection cards */
-section[id]{scroll-margin-top:92px}
-.skip-link{
-  position:absolute;left:12px;top:-80px;z-index:20;
-  background:var(--accent);color:#111;padding:12px 16px;font-weight:bold;
-}
+.skip-link{position:absolute;left:12px;top:-80px;z-index:20;background:var(--accent);color:#111;padding:12px 16px;font-weight:bold}
 .skip-link:focus{top:12px}
 nav a{display:inline-flex;align-items:center;min-height:44px}
-.product-info{display:grid;gap:8px}
-.product h3{font-size:18px}
-.product p{margin:0;line-height:1.5}
 .product button,.primary-button,.hero a{min-height:44px}
 .collection-search{display:grid;gap:6px;max-width:420px;margin:0 0 24px;color:#bbb;font-size:14px}
 .collection-search input{width:100%;padding:12px 14px;border:1px solid #444;background:#191919;color:white;border-radius:4px}
 .product[hidden],#collection-empty[hidden]{display:none}
 #collection-empty{color:#aaa;padding:16px 0}
-@media(max-width:560px){
-  header{flex-direction:row;align-items:center;gap:8px;min-height:64px}
-  .logo{font-size:23px;white-space:nowrap}
-  nav{flex-wrap:nowrap;gap:10px}
-  nav a{font-size:10px}
-  nav a[href="#contact"]{display:none}
-  section[id]{scroll-margin-top:76px}
-  .hero{min-height:350px;padding:62px 5%}
-  .hero h1{font-size:clamp(48px,13vw,72px);letter-spacing:-3px}
-  .section-heading{align-items:flex-start;gap:10px}
-  .section-heading h2{font-size:26px}
-  .products{gap:16px}
-  .product img{aspect-ratio:4/5}
-  .modal{align-items:flex-start}
-  .modal-content{padding:18px}
-  .field input,.field select{font-size:16px;min-height:44px}
-}
-  .bag-open{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:10px 13px;border-radius:3px;font-weight:bold;cursor:pointer}
-  .bag-action{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
-  .bag-dialog{width:min(94vw,620px);max-height:85vh;overflow:auto;background:#191919;color:#fff;border:1px solid #444;border-radius:8px;padding:22px}
-  .bag-dialog::backdrop{background:#000b}
-  .bag-line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid #333}
-  .bag-line small{display:block;color:#aaa;margin-top:5px}
-  .bag-line input{width:65px;padding:8px;background:#101010;color:white;border:1px solid #555}
-  .bag-dialog button{cursor:pointer;padding:10px 13px;margin:4px;border:0;border-radius:3px;font-weight:bold}
-  .bag-checkout{background:var(--accent);color:#111;width:100%;margin-top:18px!important}
-  @media(max-width:560px){header{flex-wrap:wrap}.bag-open{font-size:11px;padding:8px}}
-</style>
-</head>
-
-<body>
-
-<a class="skip-link" href="#shop">Skip to collection</a>
-
-<header>
-  <a class="logo" href="#">HAVE<span>SOME.</span></a>
-  <nav aria-label="Store navigation">
-    <a href="#shop">SHOP</a>
-    <a href="#about">ABOUT</a>
-    <a href="#shipping">SHIPPING</a>
-    <a href="#contact">CONTACT</a>
-  </nav>
-  <button class="bag-open" id="bag-open" type="button">MY BAG (<span id="bag-count">0</span>)</button>
-</header>
-
-<section class="hero">
-  <small>INDEPENDENT STREETWEAR</small>
-  <h1>WEAR YOUR<br><span>VIBE.</span></h1>
-  <p>Not just clothes. A way to express yourself.
-  Discover the HaveSome collection.</p>
-  <a href="#shop">EXPLORE COLLECTION</a>
-</section>
-
-<section class="content" id="shop">
-  <div class="section-heading">
-    <h2>THE COLLECTION</h2>
-    <span id="product-count">Loading...</span>
-  </div>
-  <label class="collection-search" for="collection-query">
-    Search the collection
-    <input id="collection-query" type="search" placeholder="Search by product name">
-  </label>
-  <p id="collection-empty" hidden>No products match your search.</p>
-  <div class="products" id="products">
-    <div class="status">Loading products...</div>
-  </div>
-</section>
-
-<section class="content about" id="about">
-  <h2>ABOUT HAVESOME.</h2>
-  <p>
-    HaveSome is an independent streetwear brand built around
-    individuality, creativity and self-expression.
-    We believe what you wear should reflect who you are.
-  </p>
-  <p>Our idea is simple: wear your vibe.</p>
-</section>
-
-<section class="content policy" id="shipping">
-  <h2>SHIPPING INFORMATION</h2>
-  <div class="policy-grid">
-    <div class="policy-card">
-      <h3>Worldwide Shipping</h3>
-      <p>We plan to offer international delivery.
-      Available destinations, shipping costs and delivery
-      estimates will be confirmed at checkout.</p>
-    </div>
-    <div class="policy-card">
-      <h3>Made to Order</h3>
-      <p>Products are prepared through our production
-      partner. Production and delivery times vary by
-      product and destination.</p>
-    </div>
-  </div>
-</section>
-
-<section class="content policy" id="returns">
-  <h2>RETURNS & REFUNDS</h2>
-  <div class="policy-grid">
-    <div class="policy-card">
-      <h3>Damaged or Defective Items</h3>
-      <p>Contact us with your order details and clear
-      photos so the issue can be reviewed.</p>
-    </div>
-    <div class="policy-card">
-      <h3>Incorrect Items</h3>
-      <p>If you receive an incorrect product, contact us
-      so we can investigate and discuss an appropriate
-      resolution.</p>
-    </div>
-  </div>
-  <p>
-    Change-of-mind returns and all refund requests are
-    subject to the final published policy and applicable
-    consumer-protection laws. This information is a draft,
-    not a complete legal returns policy.
-  </p>
-</section>
-
-<section class="content policy">
-  <h2>PRIVACY</h2>
-  <p>
-    Checkout information is used for order processing and
-    delivery arrangements. A complete privacy policy
-    explaining data collection, storage, sharing, retention
-    and customer rights must be published before real
-    customer information is collected.
-  </p>
-</section>
-
-<section class="content policy">
-  <h2>TERMS OF SERVICE</h2>
-  <p>
-    Product availability, prices, delivery estimates and
-    policies may vary. Final terms covering orders,
-    payments, cancellations, refunds, liability and
-    applicable law must be reviewed and approved by the
-    business operator before commercial launch.
-  </p>
-</section>
-
-<section class="content contact" id="contact">
-  <h2>GET IN TOUCH.</h2>
-  <p>Questions about HaveSome? Contact us:</p>
-  <p>Email: <a href="mailto:printfy140@gmail.com">printfy140@gmail.com</a></p>
-  <p>Instagram: <a href="https://instagram.com/havesome595" target="_blank" rel="noopener">@havesome595</a></p>
-</section>
-
-<div class="notice">
-  <strong>Testing store:</strong> PayPal Sandbox is currently enabled.
-  Payments are simulated. Do not submit real customer information
-  or treat test orders as real purchases.
-</div>
-
-<footer>
-  <div>© 2026 HaveSome. All rights reserved.</div>
-  <div class="footer-links">
-    <a href="#about">About</a>
-    <a href="#shipping">Shipping</a>
-    <a href="#returns">Returns</a>
-    <a href="#contact">Contact</a>
-  </div>
-  <div>WEAR YOUR VIBE.</div>
-</footer>
-
-<dialog class="bag-dialog" id="bag-dialog">
-  <div class="modal-top"><h2>YOUR BAG</h2><button type="button" class="close" id="bag-close">×</button></div>
-  <div id="bag-items"></div><p id="bag-total">Your bag is empty.</p>
-  <button type="button" class="bag-checkout" id="bag-checkout">CHECKOUT</button>
-</dialog>
-<div class="modal" id="modal">
-  <div class="modal-content">
-    <div class="modal-top">
-      <h2 id="modal-title">Your product</h2>
-      <button class="close" aria-label="Close product details" onclick="closeModal()">×</button>
-    </div>
-
-    <div class="field">
-      <label for="variant">SELECT SIZE / VARIANT</label>
-      <select id="variant"></select>
-    </div>
-
-    <div class="price-note">Final test price is calculated at checkout.</div>
-
-    <div class="field">
-      <label for="fullName">FULL NAME</label>
-      <input id="fullName" placeholder="Your full name" autocomplete="name">
-    </div>
-    <div class="field">
-      <label for="email">EMAIL</label>
-      <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-    </div>
-    <div class="field">
-      <label for="country">COUNTRY CODE (2 LETTERS)</label>
-      <input id="country" maxlength="2" placeholder="US" autocomplete="country">
-    </div>
-    <div class="field">
-      <label for="region">STATE / REGION</label>
-      <input id="region" placeholder="State or region" autocomplete="address-level1">
-    </div>
-    <div class="field">
-      <label for="city">CITY</label>
-      <input id="city" placeholder="City" autocomplete="address-level2">
-    </div>
-    <div class="field">
-      <label for="address">STREET ADDRESS</label>
-      <input id="address" placeholder="Street address" autocomplete="street-address">
-    </div>
-    <div class="field">
-      <label for="postal">POSTAL CODE</label>
-      <input id="postal" placeholder="Postal code" autocomplete="postal-code">
-    </div>
-    <div class="field">
-      <label for="phone">PHONE</label>
-      <input id="phone" type="tel" placeholder="Phone number" autocomplete="tel">
-    </div>
-
-    <button type="button" class="primary-button" id="add-to-bag-confirm" style="display:none">ADD TO MY BAG</button>
-    <div id="paypal-button-container"></div>
-    <div id="message"></div>
-  </div>
-</div>
-
-<style>
+.bag-open{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:10px 13px;border-radius:3px;font-weight:bold;cursor:pointer}
+.bag-action{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+.bag-dialog{width:min(94vw,620px);max-height:85vh;overflow:auto;background:#191919;color:#fff;border:1px solid #444;border-radius:8px;padding:22px}
+.bag-dialog::backdrop{background:#000b}
+.bag-line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid #333}
+.bag-line small{display:block;color:#aaa;margin-top:5px}
+.bag-line input{width:65px;padding:8px;background:#101010;color:white;border:1px solid #555}
+.bag-dialog button{cursor:pointer;padding:10px 13px;margin:4px;border:0;border-radius:3px;font-weight:bold}
+.bag-checkout{background:var(--accent);color:#111;width:100%;margin-top:18px!important}
 .bag-open,.bag-dialog button{font:inherit;cursor:pointer}
-.bag-open{border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:7px 12px}
+.bag-open{border:1px solid currentColor;border-radius:8px;background:transparent;color:var(--accent);padding:7px 12px}
 .bag-dialog{width:min(92vw,520px);border:0;border-radius:16px;padding:22px;color:#191919}
 .bag-dialog::backdrop{background:#0008}
 .bag-heading,.bag-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -411,477 +97,233 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
 .bag-row input{width:68px}
 .bag-product-image{display:block;width:100%;max-height:260px;object-fit:contain;margin:12px 0;background:#f4f1ec;border-radius:10px}
 .bag-dialog button{padding:8px 12px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#191919}
+@media(max-width:800px){.products{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:12px}.hero h1{letter-spacing:-4px}}
+@media(max-width:560px){
+ header{padding:15px 5%;align-items:center;gap:8px;flex-direction:row;min-height:64px;flex-wrap:wrap}
+ .logo{font-size:23px;white-space:nowrap}
+ nav{flex-wrap:nowrap;gap:10px}
+ nav a{font-size:10px}
+ nav a[href="#contact"]{display:none}
+ .hero{padding:62px 5%;min-height:350px}
+ .hero h1{font-size:clamp(48px,13vw,72px);letter-spacing:-3px}
+ section.content{padding:50px 5%}
+ .products,.policy-grid{grid-template-columns:1fr}
+ .notice{margin:0 5% 35px}
+ footer{padding:25px 5%}
+ .section-heading{align-items:flex-start;gap:10px}
+ .section-heading h2{font-size:26px}
+ .products{gap:16px}
+ .product-main-image{aspect-ratio:4/5}
+ .product-thumb{flex-basis:54px;width:54px;height:54px}
+ .modal{align-items:flex-start}
+ .modal-content{padding:18px}
+ .field input,.field select{font-size:16px;min-height:44px}
+ .bag-open{font-size:11px;padding:8px}
+}
+section[id]{scroll-margin-top:92px}
+@media(max-width:560px){section[id]{scroll-margin-top:76px}}
 </style>
+</head>
+<body>
+<a class="skip-link" href="#shop">Skip to collection</a>
+<header>
+ <a class="logo" href="#">HAVE<span>SOME.</span></a>
+ <nav aria-label="Store navigation">
+  <a href="#shop">SHOP</a><a href="#about">ABOUT</a><a href="#shipping">SHIPPING</a><a href="#contact">CONTACT</a>
+ </nav>
+ <button class="bag-open" id="bag-open" type="button">MY BAG (<span id="bag-count">0</span>)</button>
+</header>
+<section class="hero">
+ <small>INDEPENDENT STREETWEAR</small>
+ <h1>WEAR YOUR<br><span>VIBE.</span></h1>
+ <p>Not just clothes. A way to express yourself. Discover the HaveSome collection.</p>
+ <a href="#shop">EXPLORE COLLECTION</a>
+</section>
+<section class="content" id="shop">
+ <div class="section-heading"><h2>THE COLLECTION</h2><span id="product-count">Loading...</span></div>
+ <label class="collection-search" for="collection-query">Search the collection
+  <input id="collection-query" type="search" placeholder="Search by product name">
+ </label>
+ <p id="collection-empty" hidden>No products match your search.</p>
+ <div class="products" id="products"><div class="status">Loading products...</div></div>
+</section>
+<section class="content about" id="about">
+ <h2>ABOUT HAVESOME.</h2>
+ <p>HaveSome is an independent streetwear brand built around individuality, creativity and self-expression. We believe what you wear should reflect who you are.</p>
+ <p>Our idea is simple: wear your vibe.</p>
+</section>
+<section class="content policy" id="shipping">
+ <h2>SHIPPING INFORMATION</h2>
+ <div class="policy-grid">
+  <div class="policy-card"><h3>Worldwide Shipping</h3><p>We plan to offer international delivery. Available destinations, shipping costs and delivery estimates will be confirmed at checkout.</p></div>
+  <div class="policy-card"><h3>Made to Order</h3><p>Products are prepared through our production partner. Production and delivery times vary by product and destination.</p></div>
+ </div>
+</section>
+<section class="content policy" id="returns">
+ <h2>RETURNS & REFUNDS</h2>
+ <div class="policy-grid">
+  <div class="policy-card"><h3>Damaged or Defective Items</h3><p>Contact us with your order details and clear photos so the issue can be reviewed.</p></div>
+  <div class="policy-card"><h3>Incorrect Items</h3><p>If you receive an incorrect product, contact us so we can investigate and discuss an appropriate resolution.</p></div>
+ </div>
+ <p>Change-of-mind returns and all refund requests are subject to the final published policy and applicable consumer-protection laws. This information is a draft, not a complete legal returns policy.</p>
+</section>
+<section class="content policy"><h2>PRIVACY</h2><p>Checkout information is used for order processing and delivery arrangements. A complete privacy policy explaining data collection, storage, sharing, retention and customer rights must be published before real customer information is collected.</p></section>
+<section class="content policy"><h2>TERMS OF SERVICE</h2><p>Product availability, prices, delivery estimates and policies may vary. Final terms covering orders, payments, cancellations, refunds, liability and applicable law must be reviewed and approved by the business operator before commercial launch.</p></section>
+<section class="content contact" id="contact">
+ <h2>GET IN TOUCH.</h2><p>Questions about HaveSome? Contact us:</p>
+ <p>Email: <a href="mailto:printfy140@gmail.com">printfy140@gmail.com</a></p>
+ <p>Instagram: <a href="https://instagram.com/havesome595" target="_blank" rel="noopener">@havesome595</a></p>
+</section>
+<div class="notice"><strong>Testing store:</strong> PayPal Sandbox is currently enabled. Payments are simulated. Do not submit real customer information or treat test orders as real purchases.</div>
+<footer>
+ <div>© 2026 HaveSome. All rights reserved.</div>
+ <div class="footer-links"><a href="#about">About</a><a href="#shipping">Shipping</a><a href="#returns">Returns</a><a href="#contact">Contact</a></div>
+ <div>WEAR YOUR VIBE.</div>
+</footer>
+<dialog class="bag-dialog" id="bag-dialog">
+ <div class="modal-top"><h2>YOUR BAG</h2><button type="button" class="close" id="bag-close">×</button></div>
+ <div id="bag-items"></div><p id="bag-total">Your bag is empty.</p>
+ <button type="button" class="bag-checkout" id="bag-checkout">CHECKOUT</button>
+</dialog>
+<div class="modal" id="modal">
+ <div class="modal-content">
+  <div class="modal-top"><h2 id="modal-title">Your product</h2><button class="close" aria-label="Close product details" onclick="closeModal()">×</button></div>
+  <div class="field"><label for="variant">SELECT SIZE / VARIANT</label><select id="variant"></select></div>
+  <div class="price-note">Final test price is calculated at checkout.</div>
+  <div class="field"><label for="fullName">FULL NAME</label><input id="fullName" placeholder="Your full name" autocomplete="name"></div>
+  <div class="field"><label for="email">EMAIL</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+  <div class="field"><label for="country">COUNTRY CODE (2 LETTERS)</label><input id="country" maxlength="2" placeholder="US" autocomplete="country"></div>
+  <div class="field"><label for="region">STATE / REGION</label><input id="region" placeholder="State or region" autocomplete="address-level1"></div>
+  <div class="field"><label for="city">CITY</label><input id="city" placeholder="City" autocomplete="address-level2"></div>
+  <div class="field"><label for="address">STREET ADDRESS</label><input id="address" placeholder="Street address" autocomplete="street-address"></div>
+  <div class="field"><label for="postal">POSTAL CODE</label><input id="postal" placeholder="Postal code" autocomplete="postal-code"></div>
+  <div class="field"><label for="phone">PHONE</label><input id="phone" type="tel" placeholder="Phone number" autocomplete="tel"></div>
+  <button type="button" class="primary-button" id="add-to-bag-confirm" style="display:none">ADD TO MY BAG</button>
+  <div id="paypal-button-container"></div><div id="message"></div>
+ </div>
+</div>
 <script src="shopping-preview.js"></script>
 <script src="catalog-preview.js"></script>
 <script src="catalog-snapshot.js"></script>
 <script src="catalog-collection.js"></script>
 <script>
-const API =
-"https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
+const API="https://havesome-apimarwaneouu140workersdev.marwaneouu140.workers.dev";
+const productsContainer=document.getElementById("products");
+const modal=document.getElementById("modal");
+let selectedProduct=null,paypalButtonsRendered=false,purchaseMode="buy",checkoutCart=null,shoppingBag=[];
 
-const productsContainer = document.getElementById("products");
-const modal = document.getElementById("modal");
-
-let selectedProduct = null;
-let paypalButtonsRendered = false;
-let purchaseMode = "buy";
-let checkoutCart = null;
-let shoppingBag = [];
-
-function showMessage(message) {
-  document.getElementById("message").textContent = message;
+function showMessage(message){document.getElementById("message").textContent=message}
+function closeModal(){
+ modal.classList.remove("open");
+ document.getElementById("paypal-button-container").innerHTML="";
+ document.getElementById("message").textContent="";
+ paypalButtonsRendered=false;
+ if(checkoutCart)checkoutCart=null;
+}
+function getImages(product){
+ const images=Array.isArray(product.images)?product.images:[];
+ return images.filter(image=>image&&typeof image.src==="string"&&image.src.trim());
+}
+function getImage(product){const images=getImages(product);return images.length?images[0].src:""}
+function getVariantName(variant){
+ if(variant.title)return variant.title;
+ if(Array.isArray(variant.options))return variant.options.join(" / ");
+ return "Variant "+variant.id;
+}
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 
-function closeModal() {
-  modal.classList.remove("open");
-  document.getElementById("paypal-button-container").innerHTML = "";
-  document.getElementById("message").textContent = "";
-  paypalButtonsRendered = false;
-  if (checkoutCart) checkoutCart = null;
-}
-
-function getImage(product) {
-  const images = product.images || [];
-  const first = images.find(image => image && image.src);
-  return first ? first.src : "";
-}
-
-function getVariantName(variant) {
-  if (variant.title) return variant.title;
-  if (Array.isArray(variant.options)) return variant.options.join(" / ");
-  return "Variant " + variant.id;
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
-  })[char]);
-}
-
-function renderCollection(products, cached = false) {
-  productsContainer.replaceChildren();
-  if (cached) {
-    const note = document.createElement("div");
-    note.className = "status";
-    const message = document.createElement("p");
-    message.textContent = "Showing the last saved collection. Checkout is unavailable until products reload.";
-    const retry = document.createElement("button");
-    retry.textContent = "Refresh collection";
-    retry.addEventListener("click", loadProducts);
-    note.append(message, retry);
-    productsContainer.append(note);
-  }
-  products.forEach(product => {
-    const previewOnly = cached || product.previewOnly === true;
-    const card = document.createElement("article");
-    card.className = "product";
-    const img = document.createElement("img");
-    const image = getImage(product);
-    if (image) img.src = image;
-    else img.hidden = true;
-    img.alt = product.title || "HaveSome product";
-    img.loading = "lazy";
-    const info = document.createElement("div");
-    info.className = "product-info";
-    const title = document.createElement("h3");
-    title.textContent = product.title || "HaveSome product";
-    const description = document.createElement("p");
-    description.textContent = product.summary || (cached ? "Collection preview" : "Choose your variant at checkout");
-    info.append(title, description);
-    if (product.price) {
-      const price = document.createElement("p");
-      price.textContent = "Listed price " + product.price + " USD";
-      info.append(price);
-    }
-    if (previewOnly) {
-      const status = document.createElement("p");
-      status.textContent = "Preview only · waiting for a matching live Printify product";
-      info.append(status);
-    }
-    const hasLiveVariants = !previewOnly && Boolean(product.id) &&
-      Array.isArray(product.variants) && product.variants.some(v => v && v.is_enabled);
-    const selectButton = document.createElement("button");
-    selectButton.textContent = "SELECT PRODUCT";
-    selectButton.addEventListener("click", () => {
-      if (!hasLiveVariants) { alert("This hoodie is not connected to a live Printify product yet."); return; }
-      openProduct(product, "buy");
+/* Builds a front image plus selectable thumbnails from every image returned by Printify. */
+function createProductGallery(product){
+ const gallery=document.createElement("div");
+ gallery.className="product-gallery";
+ const images=getImages(product);
+ const main=document.createElement("img");
+ main.className="product-main-image";
+ main.alt=(product.title||"HaveSome product")+" — product photo";
+ main.loading="lazy";
+ if(images.length){
+  main.src=images[0].src;
+  gallery.append(main);
+  if(images.length>1){
+   const thumbs=document.createElement("div");
+   thumbs.className="product-thumbnails";
+   thumbs.setAttribute("aria-label","More product photos");
+   images.forEach((image,index)=>{
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="product-thumb";
+    button.setAttribute("aria-label","Show product photo "+(index+1));
+    button.setAttribute("aria-pressed",index===0?"true":"false");
+    const thumb=document.createElement("img");
+    thumb.src=image.src;
+    thumb.alt="";
+    thumb.loading="lazy";
+    button.append(thumb);
+    button.addEventListener("click",()=>{
+     main.src=image.src;
+     main.alt=(product.title||"HaveSome product")+" — product photo "+(index+1);
+     thumbs.querySelectorAll(".product-thumb").forEach((item,i)=>item.setAttribute("aria-pressed",i===index?"true":"false"));
     });
-    info.append(selectButton);
-    const bagButton = document.createElement("button");
-    bagButton.textContent = "ADD TO MY BAG";
-    bagButton.className = "bag-action";
-    bagButton.addEventListener("click", () => {
-      if (!hasLiveVariants) { alert("This hoodie is not connected to a live Printify product yet."); return; }
-      openProduct(product, "bag");
-    });
-    info.append(bagButton);
-    card.append(img, info);
-    productsContainer.appendChild(card);
-  });
-}
-
-function renderConceptCollection() {
-  const shapes = [
-    ["T-shirt concept", "#d5c4a9", '<path d="M125 75 75 102 48 160 94 182 113 150 113 300 247 300 247 150 266 182 312 160 285 102 235 75 210 70 Q180 105 150 70Z"/>'],
-    ["Hoodie concept", "#747d76", '<path d="M145 88 Q125 43 180 32 Q235 43 215 88 L260 110 302 244 266 258 240 181 240 310 120 310 120 181 94 258 58 244 100 110Z"/><path d="M145 230 215 230 228 268 132 268Z" fill="none"/>'],
-    ["Cap concept", "#a17d6c", '<path d="M64 206 Q70 104 176 95 Q265 105 276 205 L300 220 Q274 249 191 237 L72 226Z"/><path d="M175 96 Q153 149 155 206 M64 206 Q170 188 276 205" fill="none"/>']
-  ];
-  const concepts = shapes.map(([title, color, shape], index) => {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" fill="#e8e3da"/><g fill="'+color+'" stroke="#554d45" stroke-width="3" stroke-linejoin="round">'+shape+'</g></svg>';
-    return {id:"concept-"+index,title,images:[{src:"data:image/svg+xml,"+encodeURIComponent(svg)}]};
-  });
-  renderCollection(concepts, true);
-  const note = productsContainer.querySelector(".status p");
-  if (note) note.textContent = "Illustrative concepts only. The live collection is currently unavailable, and checkout is disabled.";
-  document.getElementById("product-count").textContent = "Concept preview";
-}
-
-async function loadProducts() {
-  productsContainer.innerHTML =
-    '<div class="status">Loading products...</div>';
-
-  try {
-    const response = await fetch(API + "/api/products?shop_id=29985607");
-    if (!response.ok) throw new Error("API returned HTTP " + response.status);
-
-    const result = await response.json();
-    if (result.error) throw new Error(result.error);
-
-    const products = Array.isArray(result)
-      ? result
-      : Array.isArray(result.data) ? result.data : [];
-
-    const available = products.filter(product =>
-      product && product.id &&
-      Array.isArray(product.variants) &&
-      product.variants.some(variant => variant.is_enabled)
-    );
-
-    const hoodies = globalThis.HaveSomeHoodies || [];
-    // Match saved hoodie display details to the LIVE Printify products.
-    // Live products keep their real variants and must remain checkout-enabled.
-    const collection = [
-      ...available.map(product => {
-        const saved = hoodies.find(item => String(item.id) === String(product.id));
-        return saved
-          ? {...product, price: saved.price, previewOnly: false}
-          : {...product, previewOnly: false};
-      }),
-      // Saved previews without a matching live Printify product stay previews.
-      ...hoodies
-        .filter(item => !available.some(product => String(product.id) === String(item.id)))
-        .map(item => ({...item, previewOnly: true}))
-    ];
-    document.getElementById("product-count").textContent =
-      collection.length + " PRODUCTS";
-
-    if (!collection.length) {
-      productsContainer.innerHTML =
-        '<div class="status">No published products found.</div>';
-      return;
-    }
-
-    try {
-      localStorage.setItem("havesome-collection-preview", JSON.stringify(available));
-    } catch {}
-    renderCollection(collection);
-  } catch (error) {
-    console.error("Product loading error:", error);
-    const imported = CatalogPreview.read();
-    if (imported && imported.length) {
-      showImportedCatalog(imported);
-      return;
-    }
-    try {
-      const saved = JSON.parse(localStorage.getItem("havesome-collection-preview") || "[]");
-      if (Array.isArray(saved) && saved.length) {
-        document.getElementById("product-count").textContent = "Saved collection";
-        const collection = [...saved, ...(globalThis.HaveSomeHoodies || []).filter(
-          item => !saved.some(product => product.id === item.id)
-        )];
-        renderCollection(collection, true);
-        return;
-      }
-    } catch {}
-    if (globalThis.HaveSomeCatalogSnapshot?.length) {
-      const collection = [...HaveSomeCatalogSnapshot, ...(globalThis.HaveSomeHoodies || []).filter(
-        item => !HaveSomeCatalogSnapshot.some(product => product.id === item.id)
-      )];
-      renderCollection(collection, true);
-      const note = productsContainer.querySelector(".status p");
-      if (note) note.textContent = "Showing a saved catalog snapshot. Availability may have changed. Checkout is disabled until the live collection loads.";
-      document.getElementById("product-count").textContent = "Saved catalog";
-    } else renderConceptCollection();
+    thumbs.append(button);
+   });
+   gallery.append(thumbs);
   }
+ }else{
+  main.hidden=true;
+  gallery.append(main);
+ }
+ return gallery;
 }
 
-function showImportedCatalog(products) {
-  renderCollection(products, true);
-  const note = productsContainer.querySelector(".status p");
-  if (note) note.textContent = "Imported catalog preview. Checkout is disabled for these products.";
-  document.getElementById("product-count").textContent = "Imported preview";
-}
-
-function openProduct(product, mode = "buy") {
-  selectedProduct = product;
-  checkoutCart = null;
-  purchaseMode = mode;
-  document.getElementById("modal-title").textContent = product.title || "Your product";
-  const select = document.getElementById("variant");
-  select.innerHTML = "";
-  const variants = (product.variants || []).filter(v => v.is_enabled);
-  variants.forEach(variant => {
-    const option = document.createElement("option");
-    option.value = variant.id;
-    option.textContent = getVariantName(variant);
-    select.appendChild(option);
+function renderCollection(products,cached=false){
+ productsContainer.replaceChildren();
+ if(cached){
+  const note=document.createElement("div");note.className="status";
+  const message=document.createElement("p");
+  message.textContent="Showing the last saved collection. Checkout is unavailable until products reload.";
+  const retry=document.createElement("button");retry.textContent="Refresh collection";
+  retry.addEventListener("click",loadProducts);
+  note.append(message,retry);productsContainer.append(note);
+ }
+ products.forEach(product=>{
+  const previewOnly=cached||product.previewOnly===true;
+  const card=document.createElement("article");card.className="product";
+  card.append(createProductGallery(product));
+  const info=document.createElement("div");info.className="product-info";
+  const title=document.createElement("h3");title.textContent=product.title||"HaveSome product";
+  const description=document.createElement("p");
+  description.textContent=product.summary||(cached?"Collection preview":"Choose your variant at checkout");
+  info.append(title,description);
+  if(product.price){
+   const price=document.createElement("p");price.textContent="Listed price "+product.price+" USD";info.append(price);
+  }
+  if(previewOnly){
+   const status=document.createElement("p");
+   status.textContent="Preview only · waiting for a matching live Printify product";info.append(status);
+  }
+  const hasLiveVariants=!previewOnly&&Boolean(product.id)&&Array.isArray(product.variants)&&product.variants.some(v=>v&&v.is_enabled);
+  const selectButton=document.createElement("button");selectButton.textContent="SELECT PRODUCT";
+  selectButton.addEventListener("click",()=>{
+   if(!hasLiveVariants){alert("This hoodie is not connected to a live Printify product yet.");return}
+   openProduct(product,"buy");
   });
-  if (!variants.length) { showMessage("No available variants for this product."); return; }
-  document.getElementById("variant").closest(".field").style.display = "block";
-  document.getElementById("add-to-bag-confirm").style.display = mode === "bag" ? "block" : "none";
-  document.getElementById("paypal-button-container").style.display = mode === "bag" ? "none" : "block";
-  document.querySelector(".price-note").textContent = mode === "bag"
-    ? "Choose a size or variant, then add this hoodie to your bag."
-    : "Final test price is calculated at checkout.";
-  modal.classList.add("open");
-  if (mode === "buy") loadPayPal();
-  else {
-    document.getElementById("paypal-button-container").innerHTML = "";
-    document.getElementById("message").textContent = "";
-  }
-}
-
-function updateBagCount() {
-  document.getElementById("bag-count").textContent =
-    shoppingBag.reduce((sum, item) => sum + item.quantity, 0);
-}
-function renderBag() {
-  const container = document.getElementById("bag-items");
-  container.replaceChildren();
-  const checkout = document.getElementById("bag-checkout");
-  if (!shoppingBag.length) {
-    document.getElementById("bag-total").textContent = "Your bag is empty.";
-    checkout.disabled = true;
-    return;
-  }
-  checkout.disabled = false;
-  shoppingBag.forEach((item, index) => {
-    const row = document.createElement("div"); row.className = "bag-line";
-    const detail = document.createElement("div");
-    const title = document.createElement("strong"); title.textContent = item.title;
-    const variant = document.createElement("small"); variant.textContent = item.variantName;
-    detail.append(title, variant);
-    const controls = document.createElement("div");
-    const qty = document.createElement("input"); qty.type = "number"; qty.min = "1"; qty.max = "10"; qty.value = item.quantity;
-    qty.addEventListener("change", () => {
-      item.quantity = Math.max(1, Math.min(10, Number(qty.value) || 1));
-      renderBag(); updateBagCount();
-    });
-    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "REMOVE";
-    remove.addEventListener("click", () => { shoppingBag.splice(index, 1); renderBag(); updateBagCount(); });
-    controls.append(qty, remove); row.append(detail, controls); container.append(row);
+  info.append(selectButton);
+  const bagButton=document.createElement("button");bagButton.textContent="ADD TO MY BAG";bagButton.className="bag-action";
+  bagButton.addEventListener("click",()=>{
+   if(!hasLiveVariants){alert("This hoodie is not connected to a live Printify product yet.");return}
+   openProduct(product,"bag");
   });
-  document.getElementById("bag-total").textContent =
-    "Shipping and final total are calculated at checkout.";
-}
-function openBag() {
-  renderBag();
-  document.getElementById("bag-dialog").showModal();
-}
-document.getElementById("bag-open").addEventListener("click", openBag);
-document.getElementById("bag-close").addEventListener("click", () =>
-  document.getElementById("bag-dialog").close()
-);
-document.getElementById("add-to-bag-confirm").addEventListener("click", () => {
-  const variantId = document.getElementById("variant").value;
-  const variant = (selectedProduct.variants || []).find(v => String(v.id) === String(variantId));
-  if (!variant) { showMessage("Please select an available variant."); return; }
-  const existing = shoppingBag.find(item =>
-    String(item.productId) === String(selectedProduct.id) && String(item.variantId) === String(variantId)
-  );
-  if (existing) existing.quantity = Math.min(10, existing.quantity + 1);
-  else shoppingBag.push({
-    productId: String(selectedProduct.id), variantId: String(variantId),
-    title: selectedProduct.title || "HaveSome product",
-    variantName: getVariantName(variant), quantity: 1
-  });
-  updateBagCount(); closeModal(); openBag();
-});
-document.getElementById("bag-checkout").addEventListener("click", () => {
-  if (!shoppingBag.length) return;
-  checkoutCart = shoppingBag.map(item => ({...item}));
-  selectedProduct = null;
-  document.getElementById("bag-dialog").close();
-  document.getElementById("modal-title").textContent = "Checkout your bag";
-  document.getElementById("variant").closest(".field").style.display = "none";
-  document.getElementById("add-to-bag-confirm").style.display = "none";
-  document.getElementById("paypal-button-container").style.display = "block";
-  document.querySelector(".price-note").textContent = "Your multi-item bag total and shipping will be calculated at checkout.";
-  modal.classList.add("open");
-  loadPayPal();
-});
-
-function getCustomer() {
-  return {
-    fullName: document.getElementById("fullName").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    country: document.getElementById("country").value.trim().toUpperCase(),
-    region: document.getElementById("region").value.trim(),
-    city: document.getElementById("city").value.trim(),
-    address: document.getElementById("address").value.trim(),
-    postal: document.getElementById("postal").value.trim(),
-    phone: document.getElementById("phone").value.trim()
-  };
+  info.append(bagButton);card.append(info);productsContainer.appendChild(card);
+ });
 }
 
-function validateCustomer(customer) {
-  if (
-    !customer.fullName ||
-    !customer.email ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email) ||
-    !/^[A-Z]{2}$/.test(customer.country) ||
-    !customer.city ||
-    !customer.address ||
-    !customer.postal ||
-    !customer.phone
-  ) {
-    showMessage("Please complete all required shipping details.");
-    return false;
-  }
-
-  if (customer.fullName.split(/\s+/).length < 2) {
-    showMessage("Please enter your first and last name.");
-    return false;
-  }
-
-  return true;
-}
-
-async function loadPayPal() {
-  if (paypalButtonsRendered) return;
-
-  try {
-    showMessage("Preparing secure Sandbox checkout...");
-
-    const response = await fetch(API + "/api/paypal/config");
-    if (!response.ok) throw new Error("Could not load PayPal configuration");
-
-    const config = await response.json();
-    if (!config.clientId) throw new Error("PayPal Client ID is missing");
-
-    if (config.sandbox !== true) {
-      throw new Error("This storefront is configured for Sandbox testing only.");
-    }
-
-    if (!window.paypal) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src =
-          "https://www.paypal.com/sdk/js?client-id=" +
-          encodeURIComponent(config.clientId) +
-          "&currency=USD&intent=capture";
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("PayPal SDK could not load"));
-        document.head.appendChild(script);
-      });
-    }
-
-    paypalButtonsRendered = true;
-    document.getElementById("message").textContent = "";
-
-    window.paypal.Buttons({
-      createOrder: async function() {
-        const customer = getCustomer();
-        if (!validateCustomer(customer)) {
-          throw new Error("Please complete your shipping details.");
-        }
-
-        const response = await fetch(API + "/api/paypal/create-order", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify(checkoutCart
-            ? {items: checkoutCart.map(item => ({
-                product_id: item.productId, variant_id: item.variantId, quantity: item.quantity
-              })), customer}
-            : {product_id: selectedProduct.id, variant_id: document.getElementById("variant").value, customer})
-        });
-
-        const data = await response.json();
-        if (!response.ok || !data.id) {
-          throw new Error(data.error || "Could not create Sandbox order");
-        }
-
-        showMessage(
-          "Sandbox test total: $" + data.amount +
-          ". Shipping quote: $" + data.shipping
-        );
-        return data.id;
-      },
-
-      onApprove: async function(data) {
-        showMessage("Processing Sandbox payment...");
-
-        const response = await fetch(API + "/api/paypal/capture-order", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({orderID: data.orderID})
-        });
-
-        const result = await response.json();
-        if (!response.ok || !result.success) {
-          throw new Error(result.error || "Sandbox payment failed");
-        }
-
-        if (checkoutCart) {
-          shoppingBag = [];
-          checkoutCart = null;
-          updateBagCount();
-        }
-        showMessage(
-          "Sandbox payment successful! Order ID: " +
-          result.orderID +
-          ". No real Printify order was submitted."
-        );
-      },
-
-      onError: function(error) {
-        console.error("PayPal error:", error);
-        showMessage(error.message || "PayPal Sandbox checkout error.");
-      }
-    }).render("#paypal-button-container");
-
-  } catch (error) {
-    console.error(error);
-    showMessage(error.message || "Could not load PayPal.");
-  }
-}
-
-updateBagCount();
-loadProducts();
-</script>
-<script>
-CatalogPreview.mount(showImportedCatalog, loadProducts);
-</script>
-
-<script>
-const collectionQuery=document.getElementById('collection-query');
-const collectionGrid=document.getElementById('products');
-const collectionEmpty=document.getElementById('collection-empty');
-function filterCollection(){
-  const query=collectionQuery.value.trim().toLowerCase();
-  const cards=Array.from(collectionGrid.querySelectorAll('.product'));
-  let visible=0;
-  cards.forEach(card=>{
-    const match=(card.querySelector('h3')?.textContent||'').toLowerCase().includes(query);
-    card.hidden=!match;
-    if(match)visible++;
-  });
-  collectionEmpty.hidden=!query||!cards.length||visible>0;
-}
-collectionQuery.addEventListener('input',filterCollection);
-new MutationObserver(filterCollection).observe(collectionGrid,{childList:true});
-</script>
-</body>
-</html>
+function renderConceptCollection(){
+ const shapes=[
+  ["T-shirt concept","#d5c4a9",'<path d="M125 75 75 102 48 160 94 182 113 150 113 300 247 300 247 150 266 182 312 160 285 102 235 75 210 70 Q180 105 150 70Z"/>'],
+  ["Hoodie concept","#747d76",'<path d="M145 88 Q125 43 180 32 Q235 43 215 88 L260 110 302 244 266 258 240 181 240 310 120 310 120 181 94 258 58 244 100 110Z"/><path d="M145 230 215 230 228 268 132 268Z" fill="none"/>'],
+  ["Cap concept","#a17d6c",'<path d="M64 206 Q70 104 176 95 Q265 105 276 205 L300 220 Q274 249 191 237 L72 226Z"/><path d="M175 96 Q153 149 155 206 M64 206 Q170 188 276 205" fill="none"/>']
+ ];
+ const concepts=shapes.map(([title,color,shape],index)=>{
+  const svg='<svg xmlns="http://www.w3.org/2000/svg"
