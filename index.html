@@ -192,6 +192,16 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
   .modal-content{padding:18px}
   .field input,.field select{font-size:16px;min-height:44px}
 }
+  .bag-open{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:10px 13px;border-radius:3px;font-weight:bold;cursor:pointer}
+  .bag-action{background:transparent!important;color:var(--accent)!important;border:1px solid var(--accent)!important}
+  .bag-dialog{width:min(94vw,620px);max-height:85vh;overflow:auto;background:#191919;color:#fff;border:1px solid #444;border-radius:8px;padding:22px}
+  .bag-dialog::backdrop{background:#000b}
+  .bag-line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:14px 0;border-bottom:1px solid #333}
+  .bag-line small{display:block;color:#aaa;margin-top:5px}
+  .bag-line input{width:65px;padding:8px;background:#101010;color:white;border:1px solid #555}
+  .bag-dialog button{cursor:pointer;padding:10px 13px;margin:4px;border:0;border-radius:3px;font-weight:bold}
+  .bag-checkout{background:var(--accent);color:#111;width:100%;margin-top:18px!important}
+  @media(max-width:560px){header{flex-wrap:wrap}.bag-open{font-size:11px;padding:8px}}
 </style>
 </head>
 
@@ -207,6 +217,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
     <a href="#shipping">SHIPPING</a>
     <a href="#contact">CONTACT</a>
   </nav>
+  <button class="bag-open" id="bag-open" type="button">MY BAG (<span id="bag-count">0</span>)</button>
 </header>
 
 <section class="hero">
@@ -329,6 +340,11 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
   <div>WEAR YOUR VIBE.</div>
 </footer>
 
+<dialog class="bag-dialog" id="bag-dialog">
+  <div class="modal-top"><h2>YOUR BAG</h2><button type="button" class="close" id="bag-close">×</button></div>
+  <div id="bag-items"></div><p id="bag-total">Your bag is empty.</p>
+  <button type="button" class="bag-checkout" id="bag-checkout">CHECKOUT</button>
+</dialog>
 <div class="modal" id="modal">
   <div class="modal-content">
     <div class="modal-top">
@@ -376,6 +392,7 @@ nav a{display:inline-flex;align-items:center;min-height:44px}
       <input id="phone" type="tel" placeholder="Phone number" autocomplete="tel">
     </div>
 
+    <button type="button" class="primary-button" id="add-to-bag-confirm" style="display:none">ADD TO MY BAG</button>
     <div id="paypal-button-container"></div>
     <div id="message"></div>
   </div>
@@ -408,6 +425,9 @@ const modal = document.getElementById("modal");
 
 let selectedProduct = null;
 let paypalButtonsRendered = false;
+let purchaseMode = "buy";
+let checkoutCart = null;
+let shoppingBag = [];
 
 function showMessage(message) {
   document.getElementById("message").textContent = message;
@@ -418,6 +438,7 @@ function closeModal() {
   document.getElementById("paypal-button-container").innerHTML = "";
   document.getElementById("message").textContent = "";
   paypalButtonsRendered = false;
+  if (checkoutCart) checkoutCart = null;
 }
 
 function getImage(product) {
@@ -479,28 +500,23 @@ function renderCollection(products, cached = false) {
       status.textContent = "Preview only · waiting for a matching live Printify product";
       info.append(status);
     }
-    // Show SELECT PRODUCT on every card. Only products with live,
-    // enabled Printify variants can continue to checkout.
-    const button = document.createElement("button");
-    button.textContent = "SELECT PRODUCT";
-    button.addEventListener("click", () => {
-      const hasLiveVariants =
-        !previewOnly &&
-        Boolean(product.id) &&
-        Array.isArray(product.variants) &&
-        product.variants.some(variant => variant && variant.is_enabled);
-
-      if (!hasLiveVariants) {
-        alert("This hoodie is visible as a preview, but it is not connected to a live Printify product yet. It cannot be purchased until its Printify product and enabled variants are connected.");
-        return;
-      }
-
-      openProduct(product);
+    const hasLiveVariants = !previewOnly && Boolean(product.id) &&
+      Array.isArray(product.variants) && product.variants.some(v => v && v.is_enabled);
+    const selectButton = document.createElement("button");
+    selectButton.textContent = "SELECT PRODUCT";
+    selectButton.addEventListener("click", () => {
+      if (!hasLiveVariants) { alert("This hoodie is not connected to a live Printify product yet."); return; }
+      openProduct(product, "buy");
     });
-    info.append(button);
-
-    // Keep the preview-bag action hidden: all cards use the same
-    // SELECT PRODUCT button, with checkout protected for preview items.
+    info.append(selectButton);
+    const bagButton = document.createElement("button");
+    bagButton.textContent = "ADD TO MY BAG";
+    bagButton.className = "bag-action";
+    bagButton.addEventListener("click", () => {
+      if (!hasLiveVariants) { alert("This hoodie is not connected to a live Printify product yet."); return; }
+      openProduct(product, "bag");
+    });
+    info.append(bagButton);
     card.append(img, info);
     productsContainer.appendChild(card);
   });
@@ -608,31 +624,104 @@ function showImportedCatalog(products) {
   document.getElementById("product-count").textContent = "Imported preview";
 }
 
-function openProduct(product) {
+function openProduct(product, mode = "buy") {
   selectedProduct = product;
-  document.getElementById("modal-title").textContent =
-    product.title || "Your product";
-
+  checkoutCart = null;
+  purchaseMode = mode;
+  document.getElementById("modal-title").textContent = product.title || "Your product";
   const select = document.getElementById("variant");
   select.innerHTML = "";
-
   const variants = (product.variants || []).filter(v => v.is_enabled);
-
   variants.forEach(variant => {
     const option = document.createElement("option");
     option.value = variant.id;
     option.textContent = getVariantName(variant);
     select.appendChild(option);
   });
+  if (!variants.length) { showMessage("No available variants for this product."); return; }
+  document.getElementById("variant").closest(".field").style.display = "block";
+  document.getElementById("add-to-bag-confirm").style.display = mode === "bag" ? "block" : "none";
+  document.getElementById("paypal-button-container").style.display = mode === "bag" ? "none" : "block";
+  document.querySelector(".price-note").textContent = mode === "bag"
+    ? "Choose a size or variant, then add this hoodie to your bag."
+    : "Final test price is calculated at checkout.";
+  modal.classList.add("open");
+  if (mode === "buy") loadPayPal();
+  else {
+    document.getElementById("paypal-button-container").innerHTML = "";
+    document.getElementById("message").textContent = "";
+  }
+}
 
-  if (!variants.length) {
-    showMessage("No available variants for this product.");
+function updateBagCount() {
+  document.getElementById("bag-count").textContent =
+    shoppingBag.reduce((sum, item) => sum + item.quantity, 0);
+}
+function renderBag() {
+  const container = document.getElementById("bag-items");
+  container.replaceChildren();
+  const checkout = document.getElementById("bag-checkout");
+  if (!shoppingBag.length) {
+    document.getElementById("bag-total").textContent = "Your bag is empty.";
+    checkout.disabled = true;
     return;
   }
-
+  checkout.disabled = false;
+  shoppingBag.forEach((item, index) => {
+    const row = document.createElement("div"); row.className = "bag-line";
+    const detail = document.createElement("div");
+    const title = document.createElement("strong"); title.textContent = item.title;
+    const variant = document.createElement("small"); variant.textContent = item.variantName;
+    detail.append(title, variant);
+    const controls = document.createElement("div");
+    const qty = document.createElement("input"); qty.type = "number"; qty.min = "1"; qty.max = "10"; qty.value = item.quantity;
+    qty.addEventListener("change", () => {
+      item.quantity = Math.max(1, Math.min(10, Number(qty.value) || 1));
+      renderBag(); updateBagCount();
+    });
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "REMOVE";
+    remove.addEventListener("click", () => { shoppingBag.splice(index, 1); renderBag(); updateBagCount(); });
+    controls.append(qty, remove); row.append(detail, controls); container.append(row);
+  });
+  document.getElementById("bag-total").textContent =
+    "Shipping and final total are calculated at checkout.";
+}
+function openBag() {
+  renderBag();
+  document.getElementById("bag-dialog").showModal();
+}
+document.getElementById("bag-open").addEventListener("click", openBag);
+document.getElementById("bag-close").addEventListener("click", () =>
+  document.getElementById("bag-dialog").close()
+);
+document.getElementById("add-to-bag-confirm").addEventListener("click", () => {
+  const variantId = document.getElementById("variant").value;
+  const variant = (selectedProduct.variants || []).find(v => String(v.id) === String(variantId));
+  if (!variant) { showMessage("Please select an available variant."); return; }
+  const existing = shoppingBag.find(item =>
+    String(item.productId) === String(selectedProduct.id) && String(item.variantId) === String(variantId)
+  );
+  if (existing) existing.quantity = Math.min(10, existing.quantity + 1);
+  else shoppingBag.push({
+    productId: String(selectedProduct.id), variantId: String(variantId),
+    title: selectedProduct.title || "HaveSome product",
+    variantName: getVariantName(variant), quantity: 1
+  });
+  updateBagCount(); closeModal(); openBag();
+});
+document.getElementById("bag-checkout").addEventListener("click", () => {
+  if (!shoppingBag.length) return;
+  checkoutCart = shoppingBag.map(item => ({...item}));
+  selectedProduct = null;
+  document.getElementById("bag-dialog").close();
+  document.getElementById("modal-title").textContent = "Checkout your bag";
+  document.getElementById("variant").closest(".field").style.display = "none";
+  document.getElementById("add-to-bag-confirm").style.display = "none";
+  document.getElementById("paypal-button-container").style.display = "block";
+  document.querySelector(".price-note").textContent = "Your multi-item bag total and shipping will be calculated at checkout.";
   modal.classList.add("open");
   loadPayPal();
-}
+});
 
 function getCustomer() {
   return {
@@ -712,11 +801,11 @@ async function loadPayPal() {
         const response = await fetch(API + "/api/paypal/create-order", {
           method: "POST",
           headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({
-            product_id: selectedProduct.id,
-            variant_id: document.getElementById("variant").value,
-            customer
-          })
+          body: JSON.stringify(checkoutCart
+            ? {items: checkoutCart.map(item => ({
+                product_id: item.productId, variant_id: item.variantId, quantity: item.quantity
+              })), customer}
+            : {product_id: selectedProduct.id, variant_id: document.getElementById("variant").value, customer})
         });
 
         const data = await response.json();
@@ -745,6 +834,11 @@ async function loadPayPal() {
           throw new Error(result.error || "Sandbox payment failed");
         }
 
+        if (checkoutCart) {
+          shoppingBag = [];
+          checkoutCart = null;
+          updateBagCount();
+        }
         showMessage(
           "Sandbox payment successful! Order ID: " +
           result.orderID +
@@ -764,6 +858,7 @@ async function loadPayPal() {
   }
 }
 
+updateBagCount();
 loadProducts();
 </script>
 <script>
