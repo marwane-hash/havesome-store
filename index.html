@@ -200,7 +200,9 @@ section[id]{scroll-margin-top:92px}
   <div class="field"><label for="postal">POSTAL CODE</label><input id="postal" placeholder="Postal code" autocomplete="postal-code"></div>
   <div class="field"><label for="phone">PHONE</label><input id="phone" type="tel" placeholder="Phone number" autocomplete="tel"></div>
   <button type="button" class="primary-button" id="add-to-bag-confirm" style="display:none">ADD TO MY BAG</button>
-  <div id="paypal-button-container"></div><div id="message"></div>
+  <button type="button" class="primary-button" id="calculate-order" style="display:none">CALCULATE SHIPPING & TOTAL</button>
+  <div id="order-summary" class="price-note" aria-live="polite"></div>
+  <div id="paypal-button-container" style="display:none"></div><div id="message" aria-live="polite"></div>
  </div>
 </div>
 <script src="shopping-preview.js"></script>
@@ -218,6 +220,7 @@ function closeModal(){
  modal.classList.remove("open");
  document.getElementById("paypal-button-container").innerHTML="";
  document.getElementById("message").textContent="";
+ document.getElementById("order-summary").textContent="";
  paypalButtonsRendered=false;
  if(checkoutCart)checkoutCart=null;
 }
@@ -304,7 +307,7 @@ function renderCollection(products,cached=false){
    // Advertised storefront starting price requested by the shop owner.
    // Final checkout amount is still calculated from the selected variant and destination.
    priceNote.classList.add("visible-card-price");
-   priceNote.textContent="$54.00 USD + shipping";
+   priceNote.textContent="$55.00 USD + shipping";
   }else{
    priceNote.textContent=previewOnly?"Price coming soon":"Price shown at checkout";
   }
@@ -409,11 +412,14 @@ function openProduct(product,mode="buy"){
  if(!variants.length){showMessage("No available variants for this product.");return}
  document.getElementById("variant").closest(".field").style.display="block";
  document.getElementById("add-to-bag-confirm").style.display=mode==="bag"?"block":"none";
- document.getElementById("paypal-button-container").style.display=mode==="bag"?"none":"block";
- document.querySelector(".price-note").textContent=mode==="bag"?"Choose a size or variant, then add this hoodie to your bag.":"Final test price is calculated at checkout.";
+ document.getElementById("paypal-button-container").style.display="none";
+ document.getElementById("paypal-button-container").innerHTML="";
+ document.getElementById("calculate-order").style.display=mode==="buy"?"block":"none";
+ document.getElementById("order-summary").textContent="";
+ document.querySelector(".price-note").textContent=mode==="bag"?"Choose a size or variant, then add this hoodie to your bag.":"Product price: $55.00 USD. Shipping is calculated for your country before payment.";
  modal.classList.add("open");
- if(mode==="buy")loadPayPal();
- else{document.getElementById("paypal-button-container").innerHTML="";document.getElementById("message").textContent=""}
+ paypalButtonsRendered=false;
+ document.getElementById("message").textContent="";
 }
 function updateBagCount(){
  document.getElementById("bag-count").textContent=shoppingBag.reduce((sum,item)=>sum+item.quantity,0);
@@ -458,9 +464,13 @@ document.getElementById("bag-checkout").addEventListener("click",()=>{
  document.getElementById("modal-title").textContent="Checkout your bag";
  document.getElementById("variant").closest(".field").style.display="none";
  document.getElementById("add-to-bag-confirm").style.display="none";
- document.getElementById("paypal-button-container").style.display="block";
- document.querySelector(".price-note").textContent="Your multi-item bag total and shipping will be calculated at checkout.";
- modal.classList.add("open");loadPayPal();
+ document.getElementById("paypal-button-container").style.display="none";
+ document.getElementById("paypal-button-container").innerHTML="";
+ document.getElementById("calculate-order").style.display="block";
+ document.getElementById("order-summary").textContent="";
+ document.querySelector(".price-note").textContent="Each item is $55.00 USD. Enter your delivery details to calculate shipping and the final total.";
+ paypalButtonsRendered=false;
+ modal.classList.add("open");
 });
 
 function getCustomer(){
@@ -482,6 +492,39 @@ function validateCustomer(customer){
  if(customer.fullName.split(/\s+/).length<2){showMessage("Please enter your first and last name.");return false}
  return true;
 }
+function getOrderItems(){
+ if(checkoutCart)return checkoutCart.map(item=>({product_id:item.productId,variant_id:item.variantId,quantity:item.quantity}));
+ return [{product_id:selectedProduct.id,variant_id:document.getElementById("variant").value,quantity:1}];
+}
+document.getElementById("calculate-order").addEventListener("click",async()=>{
+ const customer=getCustomer();
+ if(!validateCustomer(customer))return;
+ const button=document.getElementById("calculate-order");
+ button.disabled=true;button.textContent="CALCULATING...";
+ showMessage("Getting the shipping quote for your destination...");
+ document.getElementById("paypal-button-container").style.display="none";
+ document.getElementById("paypal-button-container").innerHTML="";
+ document.getElementById("order-summary").textContent="";
+ paypalButtonsRendered=false;
+ try{
+  const response=await fetch(API+"/api/shipping/quote",{
+   method:"POST",headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({items:getOrderItems(),customer})
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Could not calculate shipping for this address.");
+  document.getElementById("order-summary").textContent=
+   "Order summary — Products: $"+data.subtotal+" | Shipping: $"+data.shipping+" | TOTAL: $"+data.total+" USD";
+  showMessage("Your destination-based total is ready. Review it above before continuing to PayPal.");
+  document.getElementById("paypal-button-container").style.display="block";
+  await loadPayPal();
+ }catch(error){
+  console.error(error);showMessage(error.message||"Could not calculate your order total.");
+ }finally{
+  button.disabled=false;button.textContent="CALCULATE SHIPPING & TOTAL";
+ }
+});
+
 async function loadPayPal(){
  if(paypalButtonsRendered)return;
  try{
@@ -505,13 +548,12 @@ async function loadPayPal(){
     if(!validateCustomer(customer))throw new Error("Please complete your shipping details.");
     const response=await fetch(API+"/api/paypal/create-order",{
      method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify(checkoutCart
-      ?{items:checkoutCart.map(item=>({product_id:item.productId,variant_id:item.variantId,quantity:item.quantity})),customer}
-      :{product_id:selectedProduct.id,variant_id:document.getElementById("variant").value,customer})
+     body:JSON.stringify({items:getOrderItems(),customer})
     });
     const data=await response.json();
     if(!response.ok||!data.id)throw new Error(data.error||"Could not create Sandbox order");
-    showMessage("Sandbox test total: $"+data.amount+". Shipping quote: $"+data.shipping);
+    document.getElementById("order-summary").textContent="Confirmed checkout total — Products: $"+data.subtotal+" | Shipping: $"+data.shipping+" | TOTAL: $"+data.amount+" USD";
+    showMessage("Review the confirmed total above. PayPal is still in Sandbox testing.");
     return data.id;
    },
    onApprove:async function(data){
