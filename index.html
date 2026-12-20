@@ -326,4 +326,212 @@ function renderConceptCollection(){
   ["Cap concept","#a17d6c",'<path d="M64 206 Q70 104 176 95 Q265 105 276 205 L300 220 Q274 249 191 237 L72 226Z"/><path d="M175 96 Q153 149 155 206 M64 206 Q170 188 276 205" fill="none"/>']
  ];
  const concepts=shapes.map(([title,color,shape],index)=>{
-  const svg='<svg xmlns="http://www.w3.org/2000/svg"
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360"><rect width="360" height="360" fill="#e8e3da"/><g fill="'+color+'" stroke="#554d45" stroke-width="3" stroke-linejoin="round">'+shape+'</g></svg>';
+  return{id:"concept-"+index,title,images:[{src:"data:image/svg+xml,"+encodeURIComponent(svg)}]};
+ });
+ renderCollection(concepts,true);
+ const note=productsContainer.querySelector(".status p");
+ if(note)note.textContent="Illustrative concepts only. The live collection is currently unavailable, and checkout is disabled.";
+ document.getElementById("product-count").textContent="Concept preview";
+}
+
+async function loadProducts(){
+ productsContainer.innerHTML='<div class="status">Loading products...</div>';
+ try{
+  const response=await fetch(API+"/api/products?shop_id=29985607");
+  if(!response.ok)throw new Error("API returned HTTP "+response.status);
+  const result=await response.json();
+  if(result.error)throw new Error(result.error);
+  const products=Array.isArray(result)?result:Array.isArray(result.data)?result.data:[];
+  const available=products.filter(product=>product&&product.id&&Array.isArray(product.variants)&&product.variants.some(variant=>variant.is_enabled));
+  const hoodies=globalThis.HaveSomeHoodies||[];
+  const collection=[
+   ...available.map(product=>{
+    const saved=hoodies.find(item=>String(item.id)===String(product.id));
+    return saved?{...product,price:saved.price,previewOnly:false}:{...product,previewOnly:false};
+   }),
+   ...hoodies.filter(item=>!available.some(product=>String(product.id)===String(item.id))).map(item=>({...item,previewOnly:true}))
+  ];
+  document.getElementById("product-count").textContent=collection.length+" PRODUCTS";
+  if(!collection.length){productsContainer.innerHTML='<div class="status">No published products found.</div>';return}
+  try{localStorage.setItem("havesome-collection-preview",JSON.stringify(available))}catch{}
+  renderCollection(collection);
+ }catch(error){
+  console.error("Product loading error:",error);
+  const imported=CatalogPreview.read();
+  if(imported&&imported.length){showImportedCatalog(imported);return}
+  try{
+   const saved=JSON.parse(localStorage.getItem("havesome-collection-preview")||"[]");
+   if(Array.isArray(saved)&&saved.length){
+    document.getElementById("product-count").textContent="Saved collection";
+    const collection=[...saved,...(globalThis.HaveSomeHoodies||[]).filter(item=>!saved.some(product=>product.id===item.id))];
+    renderCollection(collection,true);return;
+   }
+  }catch{}
+  if(globalThis.HaveSomeCatalogSnapshot?.length){
+   const collection=[...HaveSomeCatalogSnapshot,...(globalThis.HaveSomeHoodies||[]).filter(item=>!HaveSomeCatalogSnapshot.some(product=>product.id===item.id))];
+   renderCollection(collection,true);
+   const note=productsContainer.querySelector(".status p");
+   if(note)note.textContent="Showing a saved catalog snapshot. Availability may have changed. Checkout is disabled until the live collection loads.";
+   document.getElementById("product-count").textContent="Saved catalog";
+  }else renderConceptCollection();
+ }
+}
+function showImportedCatalog(products){
+ renderCollection(products,true);
+ const note=productsContainer.querySelector(".status p");
+ if(note)note.textContent="Imported catalog preview. Checkout is disabled for these products.";
+ document.getElementById("product-count").textContent="Imported preview";
+}
+
+function openProduct(product,mode="buy"){
+ selectedProduct=product;checkoutCart=null;purchaseMode=mode;
+ document.getElementById("modal-title").textContent=product.title||"Your product";
+ const select=document.getElementById("variant");select.innerHTML="";
+ const variants=(product.variants||[]).filter(v=>v.is_enabled);
+ variants.forEach(variant=>{
+  const option=document.createElement("option");option.value=variant.id;option.textContent=getVariantName(variant);select.appendChild(option);
+ });
+ if(!variants.length){showMessage("No available variants for this product.");return}
+ document.getElementById("variant").closest(".field").style.display="block";
+ document.getElementById("add-to-bag-confirm").style.display=mode==="bag"?"block":"none";
+ document.getElementById("paypal-button-container").style.display=mode==="bag"?"none":"block";
+ document.querySelector(".price-note").textContent=mode==="bag"?"Choose a size or variant, then add this hoodie to your bag.":"Final test price is calculated at checkout.";
+ modal.classList.add("open");
+ if(mode==="buy")loadPayPal();
+ else{document.getElementById("paypal-button-container").innerHTML="";document.getElementById("message").textContent=""}
+}
+function updateBagCount(){
+ document.getElementById("bag-count").textContent=shoppingBag.reduce((sum,item)=>sum+item.quantity,0);
+}
+function renderBag(){
+ const container=document.getElementById("bag-items");container.replaceChildren();
+ const checkout=document.getElementById("bag-checkout");
+ if(!shoppingBag.length){document.getElementById("bag-total").textContent="Your bag is empty.";checkout.disabled=true;return}
+ checkout.disabled=false;
+ shoppingBag.forEach((item,index)=>{
+  const row=document.createElement("div");row.className="bag-line";
+  const detail=document.createElement("div");
+  const title=document.createElement("strong");title.textContent=item.title;
+  const variant=document.createElement("small");variant.textContent=item.variantName;
+  detail.append(title,variant);
+  const controls=document.createElement("div");
+  const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max="10";qty.value=item.quantity;
+  qty.setAttribute("aria-label","Quantity for "+item.title);
+  qty.addEventListener("change",()=>{item.quantity=Math.max(1,Math.min(10,Number(qty.value)||1));renderBag();updateBagCount()});
+  const remove=document.createElement("button");remove.type="button";remove.textContent="REMOVE";
+  remove.addEventListener("click",()=>{shoppingBag.splice(index,1);renderBag();updateBagCount()});
+  controls.append(qty,remove);row.append(detail,controls);container.append(row);
+ });
+ document.getElementById("bag-total").textContent="Shipping and final total are calculated at checkout.";
+}
+function openBag(){renderBag();document.getElementById("bag-dialog").showModal()}
+document.getElementById("bag-open").addEventListener("click",openBag);
+document.getElementById("bag-close").addEventListener("click",()=>document.getElementById("bag-dialog").close());
+document.getElementById("add-to-bag-confirm").addEventListener("click",()=>{
+ const variantId=document.getElementById("variant").value;
+ const variant=(selectedProduct.variants||[]).find(v=>String(v.id)===String(variantId));
+ if(!variant){showMessage("Please select an available variant.");return}
+ const existing=shoppingBag.find(item=>String(item.productId)===String(selectedProduct.id)&&String(item.variantId)===String(variantId));
+ if(existing)existing.quantity=Math.min(10,existing.quantity+1);
+ else shoppingBag.push({productId:String(selectedProduct.id),variantId:String(variantId),title:selectedProduct.title||"HaveSome product",variantName:getVariantName(variant),quantity:1});
+ updateBagCount();closeModal();openBag();
+});
+document.getElementById("bag-checkout").addEventListener("click",()=>{
+ if(!shoppingBag.length)return;
+ checkoutCart=shoppingBag.map(item=>({...item}));selectedProduct=null;
+ document.getElementById("bag-dialog").close();
+ document.getElementById("modal-title").textContent="Checkout your bag";
+ document.getElementById("variant").closest(".field").style.display="none";
+ document.getElementById("add-to-bag-confirm").style.display="none";
+ document.getElementById("paypal-button-container").style.display="block";
+ document.querySelector(".price-note").textContent="Your multi-item bag total and shipping will be calculated at checkout.";
+ modal.classList.add("open");loadPayPal();
+});
+
+function getCustomer(){
+ return{
+  fullName:document.getElementById("fullName").value.trim(),
+  email:document.getElementById("email").value.trim(),
+  country:document.getElementById("country").value.trim().toUpperCase(),
+  region:document.getElementById("region").value.trim(),
+  city:document.getElementById("city").value.trim(),
+  address:document.getElementById("address").value.trim(),
+  postal:document.getElementById("postal").value.trim(),
+  phone:document.getElementById("phone").value.trim()
+ };
+}
+function validateCustomer(customer){
+ if(!customer.fullName||!customer.email||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)||! /^[A-Z]{2}$/.test(customer.country)||!customer.city||!customer.address||!customer.postal||!customer.phone){
+  showMessage("Please complete all required shipping details.");return false;
+ }
+ if(customer.fullName.split(/\s+/).length<2){showMessage("Please enter your first and last name.");return false}
+ return true;
+}
+async function loadPayPal(){
+ if(paypalButtonsRendered)return;
+ try{
+  showMessage("Preparing secure Sandbox checkout...");
+  const response=await fetch(API+"/api/paypal/config");
+  if(!response.ok)throw new Error("Could not load PayPal configuration");
+  const config=await response.json();
+  if(!config.clientId)throw new Error("PayPal Client ID is missing");
+  if(config.sandbox!==true)throw new Error("This storefront is configured for Sandbox testing only.");
+  if(!window.paypal){
+   await new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(config.clientId)+"&currency=USD&intent=capture";
+    script.onload=resolve;script.onerror=()=>reject(new Error("PayPal SDK could not load"));document.head.appendChild(script);
+   });
+  }
+  paypalButtonsRendered=true;document.getElementById("message").textContent="";
+  window.paypal.Buttons({
+   createOrder:async function(){
+    const customer=getCustomer();
+    if(!validateCustomer(customer))throw new Error("Please complete your shipping details.");
+    const response=await fetch(API+"/api/paypal/create-order",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify(checkoutCart
+      ?{items:checkoutCart.map(item=>({product_id:item.productId,variant_id:item.variantId,quantity:item.quantity})),customer}
+      :{product_id:selectedProduct.id,variant_id:document.getElementById("variant").value,customer})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.id)throw new Error(data.error||"Could not create Sandbox order");
+    showMessage("Sandbox test total: $"+data.amount+". Shipping quote: $"+data.shipping);
+    return data.id;
+   },
+   onApprove:async function(data){
+    showMessage("Processing Sandbox payment...");
+    const response=await fetch(API+"/api/paypal/capture-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderID:data.orderID})});
+    const result=await response.json();
+    if(!response.ok||!result.success)throw new Error(result.error||"Sandbox payment failed");
+    if(checkoutCart){shoppingBag=[];checkoutCart=null;updateBagCount()}
+    showMessage("Sandbox payment successful! Order ID: "+result.orderID+". No real Printify order was submitted.");
+   },
+   onError:function(error){console.error("PayPal error:",error);showMessage(error.message||"PayPal Sandbox checkout error.")}
+  }).render("#paypal-button-container");
+ }catch(error){console.error(error);showMessage(error.message||"Could not load PayPal.")}
+}
+updateBagCount();
+loadProducts();
+</script>
+<script>CatalogPreview.mount(showImportedCatalog,loadProducts);</script>
+<script>
+const collectionQuery=document.getElementById("collection-query");
+const collectionGrid=document.getElementById("products");
+const collectionEmpty=document.getElementById("collection-empty");
+function filterCollection(){
+ const query=collectionQuery.value.trim().toLowerCase();
+ const cards=Array.from(collectionGrid.querySelectorAll(".product"));
+ let visible=0;
+ cards.forEach(card=>{
+  const match=(card.querySelector("h3")?.textContent||"").toLowerCase().includes(query);
+  card.hidden=!match;if(match)visible++;
+ });
+ collectionEmpty.hidden=!query||!cards.length||visible>0;
+}
+collectionQuery.addEventListener("input",filterCollection);
+new MutationObserver(filterCollection).observe(collectionGrid,{childList:true});
+</script>
+</body>
+</html>
