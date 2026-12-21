@@ -238,6 +238,29 @@ function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
 }
 
+/*
+ * Printify returns variant.price in cents.
+ * Storefront display adds the existing $10 margin.
+ * The Cloudflare Worker independently recalculates all checkout prices;
+ * prices stored in the browser are display-only and are never trusted.
+ */
+const PROFIT_MARGIN_CENTS=1000;
+function getRetailPriceCents(variant){
+ const printifyPrice=Number(variant?.price);
+ if(!Number.isSafeInteger(printifyPrice)||printifyPrice<=0)return null;
+ return printifyPrice+PROFIT_MARGIN_CENTS;
+}
+function formatUSD(cents){
+ return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(cents/100);
+}
+function getLowestRetailPriceCents(variants){
+ const prices=(variants||[])
+  .filter(v=>v&&v.is_enabled)
+  .map(getRetailPriceCents)
+  .filter(Number.isSafeInteger);
+ return prices.length?Math.min(...prices):null;
+}
+
 /* Builds a front image plus selectable thumbnails from every image returned by Printify. */
 function createProductGallery(product){
  const gallery=document.createElement("div");
@@ -303,13 +326,12 @@ function renderCollection(products,cached=false){
   const priceNote=document.createElement("p");
   priceNote.className="card-price-note";
   const enabledVariants=(product.variants||[]).filter(v=>v&&v.is_enabled&&Number.isFinite(Number(v.price))&&Number(v.price)>0);
-  if(enabledVariants.length){
-   // Advertised storefront starting price requested by the shop owner.
-   // Final checkout amount is still calculated from the selected variant and destination.
+  const startingPriceCents=cached?null:getLowestRetailPriceCents(enabledVariants);
+  if(startingPriceCents!==null){
    priceNote.classList.add("visible-card-price");
-   priceNote.textContent="$55.00 USD + shipping";
+   priceNote.textContent="From "+formatUSD(startingPriceCents)+" + shipping";
   }else{
-   priceNote.textContent=previewOnly?"Price coming soon":"Price shown at checkout";
+   priceNote.textContent=previewOnly?"Price unavailable until live refresh":"Price shown at checkout";
   }
   info.append(priceNote);
   const shippingNote=document.createElement("p");
@@ -416,10 +438,23 @@ function openProduct(product,mode="buy"){
  document.getElementById("paypal-button-container").innerHTML="";
  document.getElementById("calculate-order").style.display=mode==="buy"?"block":"none";
  document.getElementById("order-summary").textContent="";
- document.querySelector(".price-note").textContent=mode==="bag"?"Choose a size or variant, then add this hoodie to your bag.":"Product price: $55.00 USD. Shipping is calculated for your country before payment.";
+ const priceNote=document.querySelector(".price-note");
+ priceNote.textContent=mode==="bag"?"Choose a size or variant, then add this hoodie to your bag.":"Select a variant to see its current product price. Shipping is calculated separately.";
+ select.onchange=updateSelectedVariantPrice;
+ updateSelectedVariantPrice();
  modal.classList.add("open");
  paypalButtonsRendered=false;
  document.getElementById("message").textContent="";
+}
+function updateSelectedVariantPrice(){
+ if(!selectedProduct)return;
+ const variantId=document.getElementById("variant").value;
+ const variant=(selectedProduct.variants||[]).find(v=>String(v.id)===String(variantId));
+ if(!variant)return;
+ const priceCents=getRetailPriceCents(variant);
+ if(priceCents===null)return;
+ document.querySelector(".price-note").textContent=
+  "Selected variant: "+formatUSD(priceCents)+". Shipping is calculated separately for your destination.";
 }
 function updateBagCount(){
  document.getElementById("bag-count").textContent=shoppingBag.reduce((sum,item)=>sum+item.quantity,0);
@@ -434,7 +469,8 @@ function renderBag(){
   const detail=document.createElement("div");
   const title=document.createElement("strong");title.textContent=item.title;
   const variant=document.createElement("small");variant.textContent=item.variantName;
-  detail.append(title,variant);
+  const price=document.createElement("small");price.textContent=item.priceCents?formatUSD(item.priceCents)+" each":"Price refresh required";
+  detail.append(title,variant,price);
   const controls=document.createElement("div");
   const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max="10";qty.value=item.quantity;
   qty.setAttribute("aria-label","Quantity for "+item.title);
@@ -443,7 +479,9 @@ function renderBag(){
   remove.addEventListener("click",()=>{shoppingBag.splice(index,1);renderBag();updateBagCount()});
   controls.append(qty,remove);row.append(detail,controls);container.append(row);
  });
- document.getElementById("bag-total").textContent="Shipping and final total are calculated at checkout.";
+ const subtotalCents=shoppingBag.reduce((sum,item)=>sum+(Number(item.priceCents)||0)*item.quantity,0);
+ document.getElementById("bag-total").textContent=
+  "Products subtotal: "+formatUSD(subtotalCents)+". Shipping is calculated at checkout; the server confirms current prices.";
 }
 function openBag(){renderBag();document.getElementById("bag-dialog").showModal()}
 document.getElementById("bag-open").addEventListener("click",openBag);
@@ -454,7 +492,7 @@ document.getElementById("add-to-bag-confirm").addEventListener("click",()=>{
  if(!variant){showMessage("Please select an available variant.");return}
  const existing=shoppingBag.find(item=>String(item.productId)===String(selectedProduct.id)&&String(item.variantId)===String(variantId));
  if(existing)existing.quantity=Math.min(10,existing.quantity+1);
- else shoppingBag.push({productId:String(selectedProduct.id),variantId:String(variantId),title:selectedProduct.title||"HaveSome product",variantName:getVariantName(variant),quantity:1});
+ else shoppingBag.push({productId:String(selectedProduct.id),variantId:String(variantId),title:selectedProduct.title||"HaveSome product",variantName:getVariantName(variant),priceCents:getRetailPriceCents(variant),quantity:1});
  updateBagCount();closeModal();openBag();
 });
 document.getElementById("bag-checkout").addEventListener("click",()=>{
@@ -468,7 +506,9 @@ document.getElementById("bag-checkout").addEventListener("click",()=>{
  document.getElementById("paypal-button-container").innerHTML="";
  document.getElementById("calculate-order").style.display="block";
  document.getElementById("order-summary").textContent="";
- document.querySelector(".price-note").textContent="Each item is $55.00 USD. Enter your delivery details to calculate shipping and the final total.";
+ const bagSubtotalCents=checkoutCart.reduce((sum,item)=>sum+(Number(item.priceCents)||0)*item.quantity,0);
+ document.querySelector(".price-note").textContent=
+  "Current catalog estimate — products: "+formatUSD(bagSubtotalCents)+". Enter test delivery details to calculate shipping. The server will verify the latest Printify prices.";
  paypalButtonsRendered=false;
  modal.classList.add("open");
 });
